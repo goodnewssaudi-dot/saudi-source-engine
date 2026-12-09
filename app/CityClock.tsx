@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 
-type Props = { city: string; timeZone: string };
-type ClockParts = { hour: number; minute: number; second: number; digital: string };
+type Props = { flag: string; timeZone: string };
+type ClockParts = { hour: number; minute: number; second: number; millisecond: number };
 
-export default function CityClock({ city, timeZone }: Props) {
+export default function CityClock({ flag, timeZone }: Props) {
   const [time, setTime] = useState<ClockParts | null>(null);
 
   useEffect(() => {
@@ -21,20 +21,21 @@ export default function CityClock({ city, timeZone }: Props) {
       const hour = Number(values.hour || 0);
       const minute = Number(values.minute || 0);
       const second = Number(values.second || 0);
-      setTime({ hour, minute, second, digital: `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}` });
+      setTime({ hour, minute, second, millisecond: new Date().getMilliseconds() });
     };
     update();
-    const timer = window.setInterval(update, 1000);
+    const timer = window.setInterval(update, 40);
     return () => window.clearInterval(timer);
   }, [timeZone]);
 
-  const hourAngle = time ? (time.hour % 12) * 30 + time.minute * 0.5 : 0;
-  const minuteAngle = time ? time.minute * 6 + time.second * 0.1 : 0;
-  const secondAngle = time ? time.second * 6 : 0;
+  const fraction = time ? time.second + time.millisecond / 1000 : 0;
+  const hourAngle = time ? (time.hour % 12) * 30 + time.minute * 0.5 + fraction / 120 : 0;
+  const minuteAngle = time ? time.minute * 6 + fraction * 0.1 : 0;
+  const secondAngle = time ? fraction * 6 : 0;
 
   return (
-    <div className="cityClock" aria-label={`الوقت في ${city}: ${time?.digital ?? "--:--"}`}>
-      <div className="clockFace" role="img" aria-label={`ساعة ${city}`}>
+    <div className="cityClock" aria-label={`الساعة ${flag}`}>
+      <div className="clockFace" role="img" aria-label={`الساعة ${flag}`}>
         <span className="clockNumber twelve">12</span>
         <span className="clockNumber three">3</span>
         <span className="clockNumber six">6</span>
@@ -43,9 +44,8 @@ export default function CityClock({ city, timeZone }: Props) {
         <span className="clockHand clockMinute" style={{ transform: `translateX(-50%) rotate(${minuteAngle}deg)` }} />
         <span className="clockHand clockSecond" style={{ transform: `translateX(-50%) rotate(${secondAngle}deg)` }} />
         <span className="clockPin" />
-        <span className="clockDigital">{time?.digital ?? "--:--"}</span>
       </div>
-      <span className="clockCity">{city}</span>
+      <span className="clockFlag" aria-hidden="true">{flag}</span>
     </div>
   );
 }
