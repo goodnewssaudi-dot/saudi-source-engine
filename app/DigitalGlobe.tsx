@@ -14,7 +14,6 @@ export default function DigitalGlobe() {
     let disposed = false;
     let globe: any;
     let resizeObserver: ResizeObserver | undefined;
-    let settleFrame = 0;
 
     const start = async () => {
       const [{ default: GlobeCtor }] = await Promise.all([import("globe.gl")]);
@@ -60,84 +59,14 @@ export default function DigitalGlobe() {
       const camera = globe.camera() as THREE.PerspectiveCamera;
       const target = controls.target as THREE.Vector3;
 
-      controls.enabled = true;
-      controls.enableRotate = true;
+      // Read-only globe: no pointer/touch rotation, fixed automatic spin.
+      controls.enabled = false;
+      controls.enableRotate = false;
       controls.enablePan = false;
       controls.enableZoom = false;
-      controls.enableDamping = true;
-      controls.dampingFactor = 0.08;
-      controls.rotateSpeed = 0.85;
+      controls.enableDamping = false;
       controls.autoRotate = true;
-      controls.autoRotateSpeed = 2;
-      controls.minPolarAngle = 0;
-      controls.maxPolarAngle = Math.PI;
-
-      // Preserve the finger's angular momentum after release. Let OrbitControls'
-      // native damping carry the globe in the same direction before gently
-      // bringing only the polar angle back to the equator.
-      const stopSettling = () => {
-        if (settleFrame) cancelAnimationFrame(settleFrame);
-        settleFrame = 0;
-      };
-
-      const onInteractionStart = () => {
-        stopSettling();
-        controls.autoRotate = false;
-        controls.enableDamping = true;
-      };
-
-      const onInteractionEnd = () => {
-        stopSettling();
-        controls.autoRotate = false;
-        // Do not freeze the controls here: their damping is the release momentum.
-        controls.enableDamping = true;
-        const releasedAt = performance.now();
-        const momentumWindow = 900;
-
-        const coastThenSettle = (now: number) => {
-          if (disposed) return;
-          if (now - releasedAt < momentumWindow) {
-            settleFrame = requestAnimationFrame(coastThenSettle);
-            return;
-          }
-
-          // Momentum has naturally decayed. Now ease the viewing axis to the
-          // equator without changing the longitude or distance.
-          controls.enableDamping = false;
-          const offset = new THREE.Vector3().subVectors(camera.position, target);
-          const spherical = new THREE.Spherical().setFromVector3(offset);
-          const startPhi = spherical.phi;
-          const targetPhi = Math.PI / 2;
-          const startedAt = now;
-          const duration = 1900;
-
-          const settle = (frameNow: number) => {
-            if (disposed) return;
-            const t = Math.min(1, (frameNow - startedAt) / duration);
-            const eased = t * t * (3 - 2 * t);
-            spherical.phi = THREE.MathUtils.lerp(startPhi, targetPhi, eased);
-            offset.setFromSpherical(spherical);
-            camera.position.copy(target).add(offset);
-            camera.lookAt(target);
-            controls.update();
-
-            if (t < 1) {
-              settleFrame = requestAnimationFrame(settle);
-            } else {
-              settleFrame = 0;
-              controls.enableDamping = true;
-              controls.autoRotate = true;
-              controls.update();
-            }
-          };
-
-          settleFrame = requestAnimationFrame(settle);
-        };
-
-        settleFrame = requestAnimationFrame(coastThenSettle);
-      };
-      controls.addEventListener("start", onInteractionStart);
-      controls.addEventListener("end", onInteractionEnd);
+      controls.autoRotateSpeed = 3;
 
       resizeObserver = new ResizeObserver(() => {
         if (host.current && globe) {
@@ -166,5 +95,5 @@ export default function DigitalGlobe() {
     };
   }, []);
 
-  return <div ref={host} className="digital-globe" role="img" aria-label="كرة أرضية ثلاثية الأبعاد؛ اسحبها باللمس لتدويرها وتعود لمحورها بسلاسة عند تركها" />;
+  return <div ref={host} className="digital-globe" role="img" aria-label="كرة أرضية ثلاثية الأبعاد تدور تلقائيًا بسرعة ثابتة" />;
 }
