@@ -14,6 +14,7 @@ export default function DigitalGlobe() {
     let disposed = false;
     let globe: any;
     let resizeObserver: ResizeObserver | undefined;
+    let settleFrame = 0;
 
     const start = async () => {
       const [{ default: GlobeCtor }] = await Promise.all([import("globe.gl")]);
@@ -55,32 +56,105 @@ export default function DigitalGlobe() {
         .polygonsTransitionDuration(0)
         .pointOfView({ lat: 18, lng: 12, altitude: 2.18 });
 
-      globe.controls().autoRotate = true;
-      globe.controls().autoRotateSpeed = 0.70;
-      globe.controls().enableZoom = false;
-      globe.controls().enablePan = false;
-      globe.controls().enableRotate = false;
-      globe.enablePointerInteraction(false);
+      const controls = globe.controls();
+      const camera = globe.camera() as THREE.PerspectiveCamera;
+      const target = controls.target as THREE.Vector3;
+      const homePhi = THREE.MathUtils.degToRad(72);
+      const defaultSpeed = 2;
+
+      controls.autoRotate = true;
+      controls.autoRotateSpeed = defaultSpeed;
+      controls.enableZoom = false;
+      controls.enablePan = false;
+      controls.enableRotate = true;
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.075;
+      controls.rotateSpeed = 0.7;
+
+      const stopSettling = () => {
+        if (settleFrame) cancelAnimationFrame(settleFrame);
+        settleFrame = 0;
+      };
+
+      const onPointerDown = () => {
+        stopSettling();
+        controls.autoRotate = false;
+        controls.autoRotateSpeed = 0;
+      };
+
+      const onPointerUp = () => {
+        stopSettling();
+        const startedAt = performance.now();
+        const settleDuration = 850;
+        const speedRampDuration = 1100;
+        const startSpeed = 0;
+        const spherical = new THREE.Spherical();
+        const offset = new THREE.Vector3();
+        const nextOffset = new THREE.Vector3();
+
+        const animateReturn = (now: number) => {
+          if (disposed || !globe) return;
+          const elapsed = now - startedAt;
+          const settleProgress = Math.min(elapsed / settleDuration, 1);
+          const eased = 1 - Math.pow(1 - settleProgress, 3);
+
+          offset.copy(camera.position).sub(target);
+          spherical.setFromVector3(offset);
+          spherical.phi += (homePhi - spherical.phi) * eased;
+          spherical.makeSafe();
+          nextOffset.setFromSpherical(spherical);
+          camera.position.copy(target).add(nextOffset);
+          camera.lookAt(target);
+          controls.update();
+
+          const speedProgress = Math.min(elapsed / speedRampDuration, 1);
+          controls.autoRotateSpeed = startSpeed + defaultSpeed * (1 - Math.pow(1 - speedProgress, 3));
+          controls.autoRotate = true;
+
+          if (settleProgress < 1 || speedProgress < 1) {
+            settleFrame = requestAnimationFrame(animateReturn);
+          } else {
+            controls.autoRotateSpeed = defaultSpeed;
+            settleFrame = 0;
+          }
+        };
+
+        settleFrame = requestAnimationFrame(animateReturn);
+      };
+
+      const element = host.current;
+      element.addEventListener("pointerdown", onPointerDown, { passive: true });
+      window.addEventListener("pointerup", onPointerUp, { passive: true });
+      window.addEventListener("pointercancel", onPointerUp, { passive: true });
 
       resizeObserver = new ResizeObserver(() => {
         if (host.current && globe) {
           globe.width(host.current.clientWidth).height(host.current.clientHeight);
         }
       });
-      resizeObserver.observe(host.current);
+      resizeObserver.observe(element);
+
+      return () => {
+        element.removeEventListener("pointerdown", onPointerDown);
+        window.removeEventListener("pointerup", onPointerUp);
+        window.removeEventListener("pointercancel", onPointerUp);
+      };
     };
 
-    start().catch(() => {
+    let removePointerListeners: (() => void) | undefined;
+    start().then((cleanup) => { removePointerListeners = cleanup; }).catch(() => {
       if (host.current) host.current.dataset.failed = "true";
     });
 
     return () => {
       disposed = true;
+      stopSettling();
+      removePointerListeners?.();
       resizeObserver?.disconnect();
       globe?._destructor?.();
       if (host.current) host.current.innerHTML = "";
     };
   }, []);
 
-  return <div ref={host} className="digital-globe" role="img" aria-label="كرة أرضية ثلاثية الأبعاد بقارات حقيقية تدور باستمرار" />;
+  return <div ref={host} className="digital-globe" role="img" aria-label="كرة أرضية ثلاثية الأبعاد؛ اسحبها باللمس لتدويرها، ثم تعود لمحورها وتستأنف الدوران تلقائيًا" />;
 }
