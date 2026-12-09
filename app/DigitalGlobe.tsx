@@ -80,12 +80,16 @@ export default function DigitalGlobe() {
       };
 
       const onInteractionStart = () => {
+        // The globe belongs entirely to the user's finger while interacting.
         stopSettling();
+        controls.autoRotate = false;
         controls.enableDamping = true;
       };
 
       const onInteractionEnd = () => {
+        // Return only after the touch or pointer interaction has ended.
         stopSettling();
+        controls.autoRotate = false;
         controls.enableDamping = false;
 
         const offset = new THREE.Vector3().subVectors(camera.position, target);
@@ -93,12 +97,14 @@ export default function DigitalGlobe() {
         const startPhi = spherical.phi;
         const targetPhi = Math.PI / 2;
         const startedAt = performance.now();
-        const duration = 1450;
+        const duration = 2400;
 
         const settle = (now: number) => {
           if (disposed) return;
           const t = Math.min(1, (now - startedAt) / duration);
-          const eased = t * t * (3 - 2 * t);
+          const eased = t < 0.5
+            ? 4 * t * t * t
+            : 1 - Math.pow(-2 * t + 2, 3) / 2;
           spherical.phi = THREE.MathUtils.lerp(startPhi, targetPhi, eased);
           offset.setFromSpherical(spherical);
           camera.position.copy(target).add(offset);
@@ -110,13 +116,13 @@ export default function DigitalGlobe() {
           } else {
             settleFrame = 0;
             controls.enableDamping = true;
+            controls.autoRotate = true;
             controls.update();
           }
         };
 
         settleFrame = requestAnimationFrame(settle);
       };
-
       controls.addEventListener("start", onInteractionStart);
       controls.addEventListener("end", onInteractionEnd);
 
