@@ -64,54 +64,75 @@ export default function DigitalGlobe() {
 
       const scene = globe.scene();
       const radius = globe.getGlobeRadius();
-      const makeOrbit = (major: number, minor: number, tiltX: number, tiltY: number, speed: number, color: string) => {
-        const group = new THREE.Group();
-        group.rotation.set(tiltX, tiltY, 0);
-        const points: THREE.Vector3[] = [];
-        for (let i = 0; i < 240; i++) {
-          const t = (i / 240) * Math.PI * 2;
-          points.push(new THREE.Vector3(Math.cos(t) * major, Math.sin(t) * minor, 0));
-        }
-        const curve = new THREE.BufferGeometry().setFromPoints(points);
-        const line = new THREE.LineLoop(curve, new THREE.LineBasicMaterial({
-          color, transparent: true, opacity: 0.72, depthTest: true, depthWrite: false
-        }));
-        group.add(line);
+      const makeOrbit = (major: number, minor: number, inclination: number, ascendingNode: number, speed: number, color: string, phase: number) => {
+        // Build each orbit as a real 3D ellipse. Its closest point stays outside
+        // the globe, so no part of the orbital path cuts through the planet.
+        const orbitPlane = new THREE.Group();
+        orbitPlane.rotation.order = "YXZ";
+        orbitPlane.rotation.set(inclination, ascendingNode, 0);
 
-        const satellite = new THREE.Mesh(
-          new THREE.SphereGeometry(radius * 0.025, 16, 16),
-          new THREE.MeshStandardMaterial({
-            color: "#d8ffe7",
-            emissive: color,
-            emissiveIntensity: 2.2,
-            roughness: 0.25,
-            metalness: 0.1
+        const curvePoints: THREE.Vector3[] = [];
+        const segments = 512;
+        for (let i = 0; i <= segments; i++) {
+          const t = (i / segments) * Math.PI * 2;
+          curvePoints.push(new THREE.Vector3(
+            Math.cos(t) * major,
+            Math.sin(t) * minor,
+            0
+          ));
+        }
+        const orbitCurve = new THREE.CatmullRomCurve3(curvePoints, true, "centripetal");
+        const tube = new THREE.Mesh(
+          new THREE.TubeGeometry(orbitCurve, segments, radius * 0.0032, 6, true),
+          new THREE.MeshBasicMaterial({
+            color,
+            transparent: true,
+            opacity: 0.78,
+            depthTest: true,
+            depthWrite: false
           })
         );
-        satellite.position.set(major, 0, 0);
-        group.add(satellite);
+        orbitPlane.add(tube);
 
-        const glow = new THREE.Mesh(
-          new THREE.SphereGeometry(radius * 0.055, 16, 16),
-          new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.17, depthWrite: false })
+        const satellite = new THREE.Group();
+        const core = new THREE.Mesh(
+          new THREE.SphereGeometry(radius * 0.022, 20, 20),
+          new THREE.MeshBasicMaterial({ color: "#eafff1" })
         );
-        satellite.add(glow);
-        scene.add(group);
-        orbitGroups.push(group);
-        return speed;
+        const halo = new THREE.Mesh(
+          new THREE.SphereGeometry(radius * 0.052, 20, 20),
+          new THREE.MeshBasicMaterial({
+            color,
+            transparent: true,
+            opacity: 0.20,
+            depthWrite: false
+          })
+        );
+        satellite.add(halo, core);
+        orbitPlane.add(satellite);
+
+        scene.add(orbitPlane);
+        orbitGroups.push(orbitPlane);
+        return {
+          group: orbitPlane,
+          curve: orbitCurve,
+          satellite,
+          progress: phase,
+          speed
+        };
       };
 
-      const speeds = [
-        makeOrbit(radius * 1.34, radius * 0.48, 0.78, 0.28, 0.00022, "#55f59b"),
-        makeOrbit(radius * 1.48, radius * 0.31, -0.62, -0.42, -0.00016, "#b0ffd0")
+      // Every periapsis is beyond the Earth's surface (minor axis > globe radius).
+      const orbitTracks = [
+        makeOrbit(radius * 1.62, radius * 1.30, 0.92, 0.34, 0.000075, "#55f59b", 0.08),
+        makeOrbit(radius * 1.48, radius * 1.20, -0.68, -0.82, -0.000105, "#b0ffd0", 0.56)
       ];
-
       let last = performance.now();
       const animate = (now: number) => {
         if (disposed) return;
         const delta = Math.min(now - last, 40);
         last = now;
-        orbitGroups.forEach((group, i) => { group.rotation.z += speeds[i] * delta; });
+        orbitTracks.forEach(track => {\n          track.progress = (track.progress + track.speed * delta / (Math.PI * 2) + 1) % 1;\n          track.satellite.position.copy(track.curve.getPointAt(track.progress));\n        });
         frame = requestAnimationFrame(animate);
       };
       frame = requestAnimationFrame(animate);
