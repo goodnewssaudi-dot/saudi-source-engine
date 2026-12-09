@@ -160,11 +160,6 @@ export default function DigitalGlobe() {
         if (animationFrame) cancelAnimationFrame(animationFrame);
       };
 
-      return () => {
-        element.removeEventListener("pointerdown", onPointerDown);
-        window.removeEventListener("pointerup", onPointerUp);
-        window.removeEventListener("pointercancel", onPointerUp);
-      };
     };
 
     let removePointerListeners: (() => void) | undefined;
