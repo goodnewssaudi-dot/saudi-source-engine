@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 
-type Props = { timeZone: string };
+type Props = { timeZone: string; onReady?: (timeZone: string) => void };
 type ClockParts = { hour: number; minute: number; second: number; millisecond: number };
 
-export default function CityClock({ timeZone }: Props) {
+export default function CityClock({ timeZone, onReady }: Props) {
   const [time, setTime] = useState<ClockParts | null>(null);
 
   useEffect(() => {
@@ -24,6 +24,7 @@ export default function CityClock({ timeZone }: Props) {
       setTime({ hour, minute, second, millisecond: new Date().getMilliseconds() });
     };
     update();
+    onReady?.(timeZone);
     const timer = window.setInterval(update, 40);
     return () => window.clearInterval(timer);
   }, [timeZone]);
