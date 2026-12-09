@@ -8,11 +8,12 @@ export default function Home(){
  const [loading,setLoading]=useState(true);const [sources,setSources]=useState<Source[]>([]);const [results,setResults]=useState<Record<string,Result>>({});const [busy,setBusy]=useState(false);const [progress,setProgress]=useState(0);const [message,setMessage]=useState("");
  useEffect(()=>{
   let active=true;
-  const pageReady=document.readyState==="complete"?Promise.resolve():new Promise<void>(resolve=>window.addEventListener("load",()=>resolve(),{once:true}));
-  const minimumTime=new Promise<void>(resolve=>window.setTimeout(resolve,950));
-  const sourcesReady=fetch("/api/sources").then(r=>r.json()).then(d=>{if(active)setSources(d.sources||[])}).catch(()=>{if(active)setMessage("تعذر التحميل")});
   try{const saved=localStorage.getItem("sse-results");if(saved)setResults(JSON.parse(saved))}catch{}
-  Promise.all([pageReady,minimumTime,sourcesReady]).then(()=>{if(active)setLoading(false)});
+  // Load source data in the background; it must never hold the launch screen open.
+  fetch("/api/sources").then(r=>{if(!r.ok)throw new Error("sources");return r.json()}).then(d=>{if(active)setSources(d.sources||[])}).catch(()=>{if(active)setMessage("تعذر تحميل قائمة المصادر")});
+  const minimumTime=new Promise<void>(resolve=>window.setTimeout(resolve,620));
+  const firstPaint=new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
+  Promise.all([minimumTime,firstPaint]).then(()=>{if(active)setLoading(false)});
   return ()=>{active=false};
  },[]);
  const verified=Object.values(results).filter(x=>x.status==="verified").length;
