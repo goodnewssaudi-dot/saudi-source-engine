@@ -56,9 +56,6 @@ export default function DigitalGlobe() {
         .pointOfView({ lat: 18, lng: 12, altitude: 2.18 });
 
       const controls = globe.controls();
-      const camera = globe.camera() as THREE.PerspectiveCamera;
-      const target = controls.target as THREE.Vector3;
-
       // Read-only globe: no pointer/touch rotation, fixed automatic spin.
       controls.enabled = false;
       controls.enableRotate = false;
@@ -75,11 +72,6 @@ export default function DigitalGlobe() {
       });
       resizeObserver.observe(host.current);
 
-      (globe as any).__axisCleanup = () => {
-        stopSettling();
-        controls.removeEventListener("start", onInteractionStart);
-        controls.removeEventListener("end", onInteractionEnd);
-      };
     };
 
     start().catch(() => {
