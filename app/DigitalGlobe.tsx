@@ -14,27 +14,6 @@ export default function DigitalGlobe() {
     let disposed = false;
     let globe: any;
     let resizeObserver: ResizeObserver | undefined;
-    let animationFrame = 0;
-    let globeRoot: THREE.Object3D | null = null;
-    let previousTime = 0;
-    let dragging = false;
-    let lastX = 0;
-    let lastY = 0;
-
-    const findGlobeRoot = (scene: THREE.Scene): THREE.Object3D | null => {
-      // Globe.GL adds its ThreeGlobe instance as one scene child. Find the
-      // child that owns the actual sphere, without moving/reparenting anything.
-      for (const child of scene.children) {
-        let hasSphere = false;
-        child.traverse((object) => {
-          const mesh = object as THREE.Mesh;
-          const geometry = mesh.geometry as THREE.BufferGeometry | undefined;
-          if (mesh.isMesh && geometry?.type === "SphereGeometry") hasSphere = true;
-        });
-        if (hasSphere) return child;
-      }
-      return null;
-    };
 
     const start = async () => {
       const [{ default: GlobeCtor }] = await Promise.all([import("globe.gl")]);
@@ -76,89 +55,35 @@ export default function DigitalGlobe() {
         .polygonsTransitionDuration(0)
         .pointOfView({ lat: 18, lng: 12, altitude: 2.18 });
 
-      // Disable camera orbit. We rotate only the existing globe object in place.
+      // Preserve Globe.GL's renderer and scene graph; native controls keep
+      // the globe animated and provide direct touch/mouse rotation.
       const controls = globe.controls();
-      controls.enabled = false;
-      controls.autoRotate = false;
-      controls.enableZoom = false;
+      controls.enabled = true;
+      controls.enableRotate = true;
       controls.enablePan = false;
-
-      const scene = globe.scene() as THREE.Scene;
-      globeRoot = findGlobeRoot(scene);
-
-      const element = host.current;
-      const onPointerDown = (event: PointerEvent) => {
-        if (event.pointerType === "mouse" && event.button !== 0) return;
-        dragging = true;
-        lastX = event.clientX;
-        lastY = event.clientY;
-        element.setPointerCapture?.(event.pointerId);
-        event.preventDefault();
-      };
-      const onPointerMove = (event: PointerEvent) => {
-        if (!dragging || !globeRoot) return;
-        const dx = event.clientX - lastX;
-        const dy = event.clientY - lastY;
-        lastX = event.clientX;
-        lastY = event.clientY;
-
-        const camera = globe.camera() as THREE.Camera;
-        const cameraRight = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion).normalize();
-        const yaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), dx * 0.008);
-        const pitch = new THREE.Quaternion().setFromAxisAngle(cameraRight, dy * 0.008);
-        globeRoot.quaternion.premultiply(yaw).premultiply(pitch).normalize();
-        event.preventDefault();
-      };
-      const onPointerUp = (event: PointerEvent) => {
-        dragging = false;
-        if (element.hasPointerCapture?.(event.pointerId)) {
-          element.releasePointerCapture(event.pointerId);
-        }
-      };
-
-      element.addEventListener("pointerdown", onPointerDown, { passive: false });
-      element.addEventListener("pointermove", onPointerMove, { passive: false });
-      element.addEventListener("pointerup", onPointerUp);
-      element.addEventListener("pointercancel", onPointerUp);
-      element.addEventListener("lostpointercapture", onPointerUp);
-
-      const animate = (time: number) => {
-        if (disposed) return;
-        const delta = previousTime ? Math.min((time - previousTime) / 1000, 0.05) : 0;
-        previousTime = time;
-        if (globeRoot && !dragging) {
-          // Same default rate as OrbitControls autoRotateSpeed = 2.
-          globeRoot.rotateY(-(2 * Math.PI / 60) * 2 * delta);
-        }
-        animationFrame = requestAnimationFrame(animate);
-      };
-      animationFrame = requestAnimationFrame(animate);
+      controls.enableZoom = false;
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.08;
+      controls.rotateSpeed = 0.85;
+      controls.autoRotate = true;
+      controls.autoRotateSpeed = 2;
+      controls.minPolarAngle = 0;
+      controls.maxPolarAngle = Math.PI;
 
       resizeObserver = new ResizeObserver(() => {
         if (host.current && globe) {
           globe.width(host.current.clientWidth).height(host.current.clientHeight);
         }
       });
-      resizeObserver.observe(element);
-
-      return () => {
-        element.removeEventListener("pointerdown", onPointerDown);
-        element.removeEventListener("pointermove", onPointerMove);
-        element.removeEventListener("pointerup", onPointerUp);
-        element.removeEventListener("pointercancel", onPointerUp);
-        element.removeEventListener("lostpointercapture", onPointerUp);
-      };
+      resizeObserver.observe(host.current);
     };
 
-    let removePointerListeners: (() => void) | undefined;
-    start().then((cleanup) => { removePointerListeners = cleanup; }).catch(() => {
+    start().catch(() => {
       if (host.current) host.current.dataset.failed = "true";
     });
 
     return () => {
       disposed = true;
-      cancelAnimationFrame(animationFrame);
-      removePointerListeners?.();
       resizeObserver?.disconnect();
       globe?._destructor?.();
       if (host.current) host.current.innerHTML = "";
