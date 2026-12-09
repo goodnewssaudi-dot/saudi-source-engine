@@ -15,6 +15,10 @@ export default function DigitalGlobe() {
     let globe: any;
     let resizeObserver: ResizeObserver | undefined;
     let settleFrame = 0;
+    const stopSettling = () => {
+      if (settleFrame) cancelAnimationFrame(settleFrame);
+      settleFrame = 0;
+    };
 
     const start = async () => {
       const [{ default: GlobeCtor }] = await Promise.all([import("globe.gl")]);
@@ -70,11 +74,6 @@ export default function DigitalGlobe() {
       controls.enableDamping = true;
       controls.dampingFactor = 0.075;
       controls.rotateSpeed = 0.7;
-
-      const stopSettling = () => {
-        if (settleFrame) cancelAnimationFrame(settleFrame);
-        settleFrame = 0;
-      };
 
       const onPointerDown = () => {
         stopSettling();
