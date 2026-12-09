@@ -5,9 +5,7 @@ import * as THREE from "three";
 import { feature } from "topojson-client";
 import world from "world-atlas/countries-50m.json";
 
-type GlobeInstance = {
-  (element: HTMLElement, options?: Record<string, unknown>): any;
-};
+type GlobeConstructor = new (element: HTMLElement, options?: Record<string, unknown>) => any;
 
 export default function DigitalGlobe() {
   const host = useRef<HTMLDivElement>(null);
@@ -26,7 +24,7 @@ export default function DigitalGlobe() {
       const topo = world as unknown as { objects: { countries: unknown } };
       const countries = feature(topo as never, topo.objects.countries as never) as unknown as { features: Array<{ geometry: unknown; properties?: Record<string, unknown> }> };
 
-      globe = (GlobeCtor as unknown as GlobeInstance)(host.current, {
+      globe = new (GlobeCtor as unknown as GlobeConstructor)(host.current, {
         rendererConfig: { antialias: true, alpha: true, powerPreference: "high-performance" },
         animateIn: false,
         waitForGlobeReady: true
