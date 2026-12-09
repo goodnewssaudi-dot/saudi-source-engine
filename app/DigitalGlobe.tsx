@@ -14,12 +14,6 @@ export default function DigitalGlobe() {
     let disposed = false;
     let globe: any;
     let resizeObserver: ResizeObserver | undefined;
-    let settleFrame = 0;
-    const stopSettling = () => {
-      if (settleFrame) cancelAnimationFrame(settleFrame);
-      settleFrame = 0;
-    };
-
     const start = async () => {
       const [{ default: GlobeCtor }] = await Promise.all([import("globe.gl")]);
       if (disposed || !host.current) return;
@@ -60,71 +54,94 @@ export default function DigitalGlobe() {
         .polygonsTransitionDuration(0)
         .pointOfView({ lat: 18, lng: 12, altitude: 2.18 });
 
-      const controls = globe.controls();
       const camera = globe.camera() as THREE.PerspectiveCamera;
-      const target = controls.target as THREE.Vector3;
+      const target = new THREE.Vector3(0, 0, 0);
       const homePhi = THREE.MathUtils.degToRad(72);
       const defaultSpeed = 2;
+      const spherical = new THREE.Spherical();
+      const offset = new THREE.Vector3();
+      const nextOffset = new THREE.Vector3();
+      const pointer = { active: false, x: 0, y: 0 };
+      let autoSpeed = defaultSpeed;
+      let settleStarted = 0;
+      let settleFromPhi = homePhi;
+      let speedStarted = 0;
+      let animationFrame = 0;
+      let previousFrame = 0;
 
-      controls.autoRotate = true;
-      controls.autoRotateSpeed = defaultSpeed;
-      controls.enableZoom = false;
-      controls.enablePan = false;
-      controls.enableRotate = true;
-      controls.enableDamping = true;
-      controls.dampingFactor = 0.075;
-      controls.rotateSpeed = 0.7;
-
-      const onPointerDown = () => {
-        stopSettling();
-        controls.autoRotate = false;
-        controls.autoRotateSpeed = 0;
+      const readSpherical = () => {
+        offset.copy(camera.position).sub(target);
+        spherical.setFromVector3(offset);
       };
-
-      const onPointerUp = () => {
-        stopSettling();
-        const startedAt = performance.now();
-        const settleDuration = 850;
-        const speedRampDuration = 1100;
-        const startSpeed = 0;
-        const spherical = new THREE.Spherical();
-        const offset = new THREE.Vector3();
-        const nextOffset = new THREE.Vector3();
-
-        const animateReturn = (now: number) => {
-          if (disposed || !globe) return;
-          const elapsed = now - startedAt;
-          const settleProgress = Math.min(elapsed / settleDuration, 1);
-          const eased = 1 - Math.pow(1 - settleProgress, 3);
-
-          offset.copy(camera.position).sub(target);
-          spherical.setFromVector3(offset);
-          spherical.phi += (homePhi - spherical.phi) * eased;
-          spherical.makeSafe();
-          nextOffset.setFromSpherical(spherical);
-          camera.position.copy(target).add(nextOffset);
-          camera.lookAt(target);
-          controls.update();
-
-          const speedProgress = Math.min(elapsed / speedRampDuration, 1);
-          controls.autoRotateSpeed = startSpeed + defaultSpeed * (1 - Math.pow(1 - speedProgress, 3));
-          controls.autoRotate = true;
-
-          if (settleProgress < 1 || speedProgress < 1) {
-            settleFrame = requestAnimationFrame(animateReturn);
+      const applySpherical = () => {
+        // Reflect across each pole instead of clamping: vertical rotation can continue forever.
+        while (spherical.phi < 0) {
+          spherical.phi = -spherical.phi;
+          spherical.theta += Math.PI;
+        }
+        while (spherical.phi > Math.PI) {
+          spherical.phi = 2 * Math.PI - spherical.phi;
+          spherical.theta += Math.PI;
+        }
+        nextOffset.setFromSpherical(spherical);
+        camera.position.copy(target).add(nextOffset);
+        camera.lookAt(target);
+      };
+      const animate = (now: number) => {
+        if (disposed || !globe) return;
+        const delta = previousFrame ? Math.min((now - previousFrame) / 1000, 0.05) : 0;
+        previousFrame = now;
+        if (!pointer.active) {
+          readSpherical();
+          if (settleStarted) {
+            const t = Math.min((now - settleStarted) / 1450, 1);
+            const eased = t * t * (3 - 2 * t);
+            spherical.phi = settleFromPhi + (homePhi - settleFromPhi) * eased;
+            const speedT = Math.min((now - speedStarted) / 1900, 1);
+            const speedEase = speedT * speedT * (3 - 2 * speedT);
+            autoSpeed = defaultSpeed * speedEase;
+            if (t >= 1 && speedT >= 1) settleStarted = 0;
           } else {
-            controls.autoRotateSpeed = defaultSpeed;
-            settleFrame = 0;
+            spherical.theta -= (2 * Math.PI / 60) * autoSpeed * delta;
           }
-        };
-
-        settleFrame = requestAnimationFrame(animateReturn);
+          applySpherical();
+        }
+        animationFrame = requestAnimationFrame(animate);
+      };
+      const beginDrag = (event: PointerEvent) => {
+        pointer.active = true;
+        pointer.x = event.clientX;
+        pointer.y = event.clientY;
+        settleStarted = 0;
+        autoSpeed = 0;
+        if (event.pointerType === "touch") event.preventDefault();
+      };
+      const moveDrag = (event: PointerEvent) => {
+        if (!pointer.active) return;
+        const dx = event.clientX - pointer.x;
+        const dy = event.clientY - pointer.y;
+        pointer.x = event.clientX;
+        pointer.y = event.clientY;
+        readSpherical();
+        spherical.theta -= dx * 0.006;
+        spherical.phi += dy * 0.006;
+        applySpherical();
+      };
+      const endDrag = () => {
+        if (!pointer.active) return;
+        pointer.active = false;
+        readSpherical();
+        settleFromPhi = spherical.phi;
+        settleStarted = performance.now();
+        speedStarted = settleStarted;
       };
 
       const element = host.current;
-      element.addEventListener("pointerdown", onPointerDown, { passive: true });
-      window.addEventListener("pointerup", onPointerUp, { passive: true });
-      window.addEventListener("pointercancel", onPointerUp, { passive: true });
+      element.addEventListener("pointerdown", beginDrag);
+      window.addEventListener("pointermove", moveDrag, { passive: true });
+      window.addEventListener("pointerup", endDrag, { passive: true });
+      window.addEventListener("pointercancel", endDrag, { passive: true });
+      animationFrame = requestAnimationFrame(animate);
 
       resizeObserver = new ResizeObserver(() => {
         if (host.current && globe) {
@@ -132,6 +149,14 @@ export default function DigitalGlobe() {
         }
       });
       resizeObserver.observe(element);
+
+      return () => {
+        element.removeEventListener("pointerdown", beginDrag);
+        window.removeEventListener("pointermove", moveDrag);
+        window.removeEventListener("pointerup", endDrag);
+        window.removeEventListener("pointercancel", endDrag);
+        if (animationFrame) cancelAnimationFrame(animationFrame);
+      };
 
       return () => {
         element.removeEventListener("pointerdown", onPointerDown);
@@ -147,7 +172,6 @@ export default function DigitalGlobe() {
 
     return () => {
       disposed = true;
-      stopSettling();
       removePointerListeners?.();
       resizeObserver?.disconnect();
       globe?._destructor?.();
