@@ -1,0 +1,1 @@
+import {NextResponse} from "next/server";import registry from "@/data/sources.json";export async function GET(){return NextResponse.json({target:registry.target,count:registry.sources.length,sources:registry.sources})}
