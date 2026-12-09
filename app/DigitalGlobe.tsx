@@ -57,65 +57,37 @@ export default function DigitalGlobe() {
       const controls = globe.controls();
       controls.enabled = false;
       const camera = globe.camera() as THREE.PerspectiveCamera;
-      const target = new THREE.Vector3(0, 0, 0);
-      const homePhi = THREE.MathUtils.degToRad(72);
+      const scene = globe.scene() as THREE.Scene;
+      const pivot = new THREE.Group();
+      scene.add(pivot);
+
+      // Put every rendered globe layer under one pivot while leaving cameras and lights untouched.
+      const visualObjects = scene.children.filter((object) =>
+        object !== pivot &&
+        !(object instanceof THREE.Camera) &&
+        !(object instanceof THREE.Light)
+      );
+      for (const object of visualObjects) pivot.attach(object);
+
       const defaultSpeed = 2;
-      const spherical = new THREE.Spherical();
-      const offset = new THREE.Vector3();
-      const nextOffset = new THREE.Vector3();
       const pointer = { active: false, x: 0, y: 0 };
-      let autoSpeed = defaultSpeed;
-      let settleStarted = 0;
-      let settleFromPhi = homePhi;
-      let speedStarted = 0;
       let animationFrame = 0;
       let previousFrame = 0;
+      let settleStarted = 0;
+      let settleFrom = new THREE.Quaternion();
+      let settleTo = new THREE.Quaternion();
+      const dragRotation = new THREE.Quaternion();
+      const yawRotation = new THREE.Quaternion();
+      const pitchRotation = new THREE.Quaternion();
+      const right = new THREE.Vector3();
+      const up = new THREE.Vector3();
+      const worldUp = new THREE.Vector3(0, 1, 0);
 
-      const readSpherical = () => {
-        offset.copy(camera.position).sub(target);
-        spherical.setFromVector3(offset);
-      };
-      const applySpherical = () => {
-        // Reflect across each pole instead of clamping: vertical rotation can continue forever.
-        while (spherical.phi < 0) {
-          spherical.phi = -spherical.phi;
-          spherical.theta += Math.PI;
-        }
-        while (spherical.phi > Math.PI) {
-          spherical.phi = 2 * Math.PI - spherical.phi;
-          spherical.theta += Math.PI;
-        }
-        nextOffset.setFromSpherical(spherical);
-        camera.position.copy(target).add(nextOffset);
-        camera.lookAt(target);
-      };
-      const animate = (now: number) => {
-        if (disposed || !globe) return;
-        const delta = previousFrame ? Math.min((now - previousFrame) / 1000, 0.05) : 0;
-        previousFrame = now;
-        if (!pointer.active) {
-          readSpherical();
-          if (settleStarted) {
-            const t = Math.min((now - settleStarted) / 1450, 1);
-            const eased = t * t * (3 - 2 * t);
-            spherical.phi = settleFromPhi + (homePhi - settleFromPhi) * eased;
-            const speedT = Math.min((now - speedStarted) / 1900, 1);
-            const speedEase = speedT * speedT * (3 - 2 * speedT);
-            autoSpeed = defaultSpeed * speedEase;
-            if (t >= 1 && speedT >= 1) settleStarted = 0;
-          } else {
-            spherical.theta -= (2 * Math.PI / 60) * autoSpeed * delta;
-          }
-          applySpherical();
-        }
-        animationFrame = requestAnimationFrame(animate);
-      };
       const beginDrag = (event: PointerEvent) => {
         pointer.active = true;
         pointer.x = event.clientX;
         pointer.y = event.clientY;
         settleStarted = 0;
-        autoSpeed = 0;
         event.preventDefault();
       };
       const moveDrag = (event: PointerEvent) => {
@@ -124,18 +96,41 @@ export default function DigitalGlobe() {
         const dy = event.clientY - pointer.y;
         pointer.x = event.clientX;
         pointer.y = event.clientY;
-        readSpherical();
-        spherical.theta -= dx * 0.006;
-        spherical.phi += dy * 0.006;
-        applySpherical();
+
+        // Rotate the globe itself, not the camera: there are no polar limits or axis flips.
+        right.set(1, 0, 0).applyQuaternion(camera.quaternion).normalize();
+        up.set(0, 1, 0).applyQuaternion(camera.quaternion).normalize();
+        yawRotation.setFromAxisAngle(up, -dx * 0.008);
+        pitchRotation.setFromAxisAngle(right, -dy * 0.008);
+        dragRotation.copy(yawRotation).multiply(pitchRotation);
+        pivot.quaternion.premultiply(dragRotation).normalize();
       };
       const endDrag = () => {
         if (!pointer.active) return;
         pointer.active = false;
-        readSpherical();
-        settleFromPhi = spherical.phi;
+
+        // Ease only the globe's tilt back to level, preserving its current heading.
+        const euler = new THREE.Euler().setFromQuaternion(pivot.quaternion, "YXZ");
+        settleTo.setFromEuler(new THREE.Euler(0, euler.y, 0, "YXZ"));
+        settleFrom.copy(pivot.quaternion);
         settleStarted = performance.now();
-        speedStarted = settleStarted;
+      };
+      const animate = (now: number) => {
+        if (disposed || !globe) return;
+        const delta = previousFrame ? Math.min((now - previousFrame) / 1000, 0.05) : 0;
+        previousFrame = now;
+
+        if (!pointer.active) {
+          if (settleStarted) {
+            const t = Math.min((now - settleStarted) / 1900, 1);
+            const eased = t * t * (3 - 2 * t);
+            pivot.quaternion.copy(settleFrom).slerp(settleTo, eased).normalize();
+            if (t >= 1) settleStarted = 0;
+          } else {
+            pivot.rotateY(-(2 * Math.PI / 60) * defaultSpeed * delta);
+          }
+        }
+        animationFrame = requestAnimationFrame(animate);
       };
 
       const element = host.current;
