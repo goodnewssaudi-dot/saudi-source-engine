@@ -14,6 +14,7 @@ export default function DigitalGlobe() {
     let disposed = false;
     let globe: any;
     let resizeObserver: ResizeObserver | undefined;
+    let settleFrame = 0;
 
     const start = async () => {
       const [{ default: GlobeCtor }] = await Promise.all([import("globe.gl")]);
@@ -55,9 +56,10 @@ export default function DigitalGlobe() {
         .polygonsTransitionDuration(0)
         .pointOfView({ lat: 18, lng: 12, altitude: 2.18 });
 
-      // Preserve Globe.GL's renderer and scene graph; native controls keep
-      // the globe animated and provide direct touch/mouse rotation.
       const controls = globe.controls();
+      const camera = globe.camera() as THREE.PerspectiveCamera;
+      const target = controls.target as THREE.Vector3;
+
       controls.enabled = true;
       controls.enableRotate = true;
       controls.enablePan = false;
@@ -70,12 +72,66 @@ export default function DigitalGlobe() {
       controls.minPolarAngle = 0;
       controls.maxPolarAngle = Math.PI;
 
+      // After the user releases the globe, ease the viewing axis back to
+      // the equator. Keep the current longitude and distance unchanged.
+      const stopSettling = () => {
+        if (settleFrame) cancelAnimationFrame(settleFrame);
+        settleFrame = 0;
+      };
+
+      const onInteractionStart = () => {
+        stopSettling();
+        controls.enableDamping = true;
+      };
+
+      const onInteractionEnd = () => {
+        stopSettling();
+        controls.enableDamping = false;
+
+        const offset = new THREE.Vector3().subVectors(camera.position, target);
+        const spherical = new THREE.Spherical().setFromVector3(offset);
+        const startPhi = spherical.phi;
+        const targetPhi = Math.PI / 2;
+        const startedAt = performance.now();
+        const duration = 1450;
+
+        const settle = (now: number) => {
+          if (disposed) return;
+          const t = Math.min(1, (now - startedAt) / duration);
+          const eased = t * t * (3 - 2 * t);
+          spherical.phi = THREE.MathUtils.lerp(startPhi, targetPhi, eased);
+          offset.setFromSpherical(spherical);
+          camera.position.copy(target).add(offset);
+          camera.lookAt(target);
+          controls.update();
+
+          if (t < 1) {
+            settleFrame = requestAnimationFrame(settle);
+          } else {
+            settleFrame = 0;
+            controls.enableDamping = true;
+            controls.update();
+          }
+        };
+
+        settleFrame = requestAnimationFrame(settle);
+      };
+
+      controls.addEventListener("start", onInteractionStart);
+      controls.addEventListener("end", onInteractionEnd);
+
       resizeObserver = new ResizeObserver(() => {
         if (host.current && globe) {
           globe.width(host.current.clientWidth).height(host.current.clientHeight);
         }
       });
       resizeObserver.observe(host.current);
+
+      (globe as any).__axisCleanup = () => {
+        stopSettling();
+        controls.removeEventListener("start", onInteractionStart);
+        controls.removeEventListener("end", onInteractionEnd);
+      };
     };
 
     start().catch(() => {
@@ -85,10 +141,11 @@ export default function DigitalGlobe() {
     return () => {
       disposed = true;
       resizeObserver?.disconnect();
+      globe?.__axisCleanup?.();
       globe?._destructor?.();
       if (host.current) host.current.innerHTML = "";
     };
   }, []);
 
-  return <div ref={host} className="digital-globe" role="img" aria-label="كرة أرضية ثلاثية الأبعاد؛ اسحبها باللمس لتدويرها" />;
+  return <div ref={host} className="digital-globe" role="img" aria-label="كرة أرضية ثلاثية الأبعاد؛ اسحبها باللمس لتدويرها وتعود لمحورها بسلاسة عند تركها" />;
 }
