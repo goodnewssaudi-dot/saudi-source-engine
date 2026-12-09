@@ -7,7 +7,7 @@ import world from "world-atlas/countries-50m.json";
 
 type GlobeConstructor = new (element: HTMLElement, options?: Record<string, unknown>) => any;
 
-export default function DigitalGlobe() {
+export default function DigitalGlobe({ onReady }: { onReady?: () => void }) {
   const host = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -31,6 +31,7 @@ export default function DigitalGlobe() {
       });
 
       globe
+        .onGlobeReady(() => { if (!disposed) onReady?.(); })
         .width(host.current.clientWidth)
         .height(host.current.clientHeight)
         .backgroundColor("rgba(0,0,0,0)")
@@ -76,6 +77,7 @@ export default function DigitalGlobe() {
 
     start().catch(() => {
       if (host.current) host.current.dataset.failed = "true";
+      if (!disposed) onReady?.();
     });
 
     return () => {
