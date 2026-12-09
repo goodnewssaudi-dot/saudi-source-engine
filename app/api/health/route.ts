@@ -1,0 +1,1 @@
+import {NextResponse} from "next/server";export async function GET(){return NextResponse.json({service:"saudi-source-engine",status:"initializing",targetSources:299,verifiedSources:0,activeSources:0,timestamp:new Date().toISOString()})}
