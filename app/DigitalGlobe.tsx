@@ -54,122 +54,39 @@ export default function DigitalGlobe() {
         .polygonsTransitionDuration(0)
         .pointOfView({ lat: 18, lng: 12, altitude: 2.18 });
 
+      // Preserve Globe.GL's native scene graph to avoid clipping its globe layers.
       const controls = globe.controls();
-      controls.enabled = false;
-      const camera = globe.camera() as THREE.PerspectiveCamera;
-      const scene = globe.scene() as THREE.Scene;
-      const pivot = new THREE.Group();
-      scene.add(pivot);
-
-      // Put every rendered globe layer under one pivot while leaving cameras and lights untouched.
-      const visualObjects = scene.children.filter((object) =>
-        object !== pivot &&
-        !(object instanceof THREE.Camera) &&
-        !(object instanceof THREE.Light)
-      );
-      for (const object of visualObjects) pivot.attach(object);
-
-      const defaultSpeed = 2;
-      const pointer = { active: false, x: 0, y: 0 };
-      let animationFrame = 0;
-      let previousFrame = 0;
-      let settleStarted = 0;
-      let settleFrom = new THREE.Quaternion();
-      let settleTo = new THREE.Quaternion();
-      const dragRotation = new THREE.Quaternion();
-      const yawRotation = new THREE.Quaternion();
-      const pitchRotation = new THREE.Quaternion();
-      const right = new THREE.Vector3();
-      const up = new THREE.Vector3();
-      const worldUp = new THREE.Vector3(0, 1, 0);
-
-      const beginDrag = (event: PointerEvent) => {
-        pointer.active = true;
-        pointer.x = event.clientX;
-        pointer.y = event.clientY;
-        settleStarted = 0;
-        event.preventDefault();
-      };
-      const moveDrag = (event: PointerEvent) => {
-        if (!pointer.active) return;
-        const dx = event.clientX - pointer.x;
-        const dy = event.clientY - pointer.y;
-        pointer.x = event.clientX;
-        pointer.y = event.clientY;
-
-        // Rotate the globe itself, not the camera: there are no polar limits or axis flips.
-        right.set(1, 0, 0).applyQuaternion(camera.quaternion).normalize();
-        up.set(0, 1, 0).applyQuaternion(camera.quaternion).normalize();
-        yawRotation.setFromAxisAngle(up, -dx * 0.008);
-        pitchRotation.setFromAxisAngle(right, -dy * 0.008);
-        dragRotation.copy(yawRotation).multiply(pitchRotation);
-        pivot.quaternion.premultiply(dragRotation).normalize();
-      };
-      const endDrag = () => {
-        if (!pointer.active) return;
-        pointer.active = false;
-
-        // Ease only the globe's tilt back to level, preserving its current heading.
-        const euler = new THREE.Euler().setFromQuaternion(pivot.quaternion, "YXZ");
-        settleTo.setFromEuler(new THREE.Euler(0, euler.y, 0, "YXZ"));
-        settleFrom.copy(pivot.quaternion);
-        settleStarted = performance.now();
-      };
-      const animate = (now: number) => {
-        if (disposed || !globe) return;
-        const delta = previousFrame ? Math.min((now - previousFrame) / 1000, 0.05) : 0;
-        previousFrame = now;
-
-        if (!pointer.active) {
-          if (settleStarted) {
-            const t = Math.min((now - settleStarted) / 1900, 1);
-            const eased = t * t * (3 - 2 * t);
-            pivot.quaternion.copy(settleFrom).slerp(settleTo, eased).normalize();
-            if (t >= 1) settleStarted = 0;
-          } else {
-            pivot.rotateY(-(2 * Math.PI / 60) * defaultSpeed * delta);
-          }
-        }
-        animationFrame = requestAnimationFrame(animate);
-      };
-
-      const element = host.current;
-      element.addEventListener("pointerdown", beginDrag);
-      window.addEventListener("pointermove", moveDrag, { passive: true });
-      window.addEventListener("pointerup", endDrag, { passive: true });
-      window.addEventListener("pointercancel", endDrag, { passive: true });
-      animationFrame = requestAnimationFrame(animate);
+      controls.enabled = true;
+      controls.enableRotate = true;
+      controls.enablePan = false;
+      controls.enableZoom = false;
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.08;
+      controls.rotateSpeed = 0.85;
+      controls.autoRotate = true;
+      controls.autoRotateSpeed = 2;
+      controls.minPolarAngle = 0;
+      controls.maxPolarAngle = Math.PI;
 
       resizeObserver = new ResizeObserver(() => {
         if (host.current && globe) {
           globe.width(host.current.clientWidth).height(host.current.clientHeight);
         }
       });
-      resizeObserver.observe(element);
-
-      return () => {
-        element.removeEventListener("pointerdown", beginDrag);
-        window.removeEventListener("pointermove", moveDrag);
-        window.removeEventListener("pointerup", endDrag);
-        window.removeEventListener("pointercancel", endDrag);
-        if (animationFrame) cancelAnimationFrame(animationFrame);
-      };
-
+      resizeObserver.observe(host.current);
     };
 
-    let removePointerListeners: (() => void) | undefined;
-    start().then((cleanup) => { removePointerListeners = cleanup; }).catch(() => {
+    start().catch(() => {
       if (host.current) host.current.dataset.failed = "true";
     });
 
     return () => {
       disposed = true;
-      removePointerListeners?.();
       resizeObserver?.disconnect();
       globe?._destructor?.();
       if (host.current) host.current.innerHTML = "";
     };
   }, []);
 
-  return <div ref={host} className="digital-globe" role="img" aria-label="كرة أرضية ثلاثية الأبعاد؛ اسحبها باللمس لتدويرها، ثم تعود لمحورها وتستأنف الدوران تلقائيًا" />;
+  return <div ref={host} className="digital-globe" role="img" aria-label="كرة أرضية ثلاثية الأبعاد؛ اسحبها باللمس لتدويرها" />;
 }
