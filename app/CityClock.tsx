@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 
-type Props = { flag: string; timeZone: string };
+type Props = { timeZone: string };
 type ClockParts = { hour: number; minute: number; second: number; millisecond: number };
 
-export default function CityClock({ flag, timeZone }: Props) {
+export default function CityClock({ timeZone }: Props) {
   const [time, setTime] = useState<ClockParts | null>(null);
 
   useEffect(() => {
@@ -34,8 +34,8 @@ export default function CityClock({ flag, timeZone }: Props) {
   const secondAngle = time ? fraction * 6 : 0;
 
   return (
-    <div className="cityClock" aria-label={`الساعة ${flag}`}>
-      <div className="clockFace" role="img" aria-label={`الساعة ${flag}`}>
+    <div className="cityClock" aria-label={timeZone === "Asia/Riyadh" ? "ساعة الرياض" : "ساعة واشنطن"}>
+      <div className="clockFace" role="img" aria-label={timeZone === "Asia/Riyadh" ? "ساعة الرياض" : "ساعة واشنطن"}>
         <span className="clockNumber twelve">12</span>
         <span className="clockNumber three">3</span>
         <span className="clockNumber six">6</span>
@@ -45,7 +45,6 @@ export default function CityClock({ flag, timeZone }: Props) {
         <span className="clockHand clockSecond" style={{ transform: `translateX(-50%) rotate(${secondAngle}deg)` }} />
         <span className="clockPin" />
       </div>
-      <span className="clockFlag" aria-hidden="true">{flag}</span>
     </div>
   );
 }
