@@ -132,7 +132,10 @@ export default function DigitalGlobe() {
         if (disposed) return;
         const delta = Math.min(now - last, 40);
         last = now;
-        orbitTracks.forEach(track => {\n          track.progress = (track.progress + track.speed * delta / (Math.PI * 2) + 1) % 1;\n          track.satellite.position.copy(track.curve.getPointAt(track.progress));\n        });
+        orbitTracks.forEach(track => {
+          track.progress = (track.progress + track.speed * delta / (Math.PI * 2) + 1) % 1;
+          track.satellite.position.copy(track.curve.getPointAt(track.progress));
+        });
         frame = requestAnimationFrame(animate);
       };
       frame = requestAnimationFrame(animate);
