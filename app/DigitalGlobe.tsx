@@ -57,7 +57,7 @@ export default function DigitalGlobe() {
 
       const controls = globe.controls();
       // Read-only globe: no pointer/touch rotation, fixed automatic spin.
-      controls.enabled = false;
+      controls.enabled = true;
       controls.enableRotate = false;
       controls.enablePan = false;
       controls.enableZoom = false;
