@@ -54,6 +54,8 @@ export default function DigitalGlobe() {
         .polygonsTransitionDuration(0)
         .pointOfView({ lat: 18, lng: 12, altitude: 2.18 });
 
+      const controls = globe.controls();
+      controls.enabled = false;
       const camera = globe.camera() as THREE.PerspectiveCamera;
       const target = new THREE.Vector3(0, 0, 0);
       const homePhi = THREE.MathUtils.degToRad(72);
@@ -114,7 +116,7 @@ export default function DigitalGlobe() {
         pointer.y = event.clientY;
         settleStarted = 0;
         autoSpeed = 0;
-        if (event.pointerType === "touch") event.preventDefault();
+        event.preventDefault();
       };
       const moveDrag = (event: PointerEvent) => {
         if (!pointer.active) return;
