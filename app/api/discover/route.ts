@@ -79,3 +79,24 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "تعذر حفظ نتائج الفحص السحابي", detail: String(error).slice(0, 500) }, { status: 503 });
   }
 }
+
+export async function GET(req: Request) {
+  const url = new URL(req.url);
+  const expected = process.env.SOURCE_INTEGRATION_TEST_TOKEN || "";
+  const supplied = url.searchParams.get("key") || "";
+  if (!expected || !supplied || expected.length !== supplied.length) {
+    return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
+  }
+  const { timingSafeEqual } = await import("node:crypto");
+  if (!timingSafeEqual(Buffer.from(expected), Buffer.from(supplied))) {
+    return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
+  }
+  const ids = (url.searchParams.get("ids") || "").split(",").filter(Boolean);
+  const runId = url.searchParams.get("runId") || "";
+  const internal = new Request(url.origin + url.pathname, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ ids, runId })
+  });
+  return POST(internal);
+}
