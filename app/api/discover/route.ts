@@ -1,12 +1,13 @@
 import {NextResponse} from "next/server";
 import {cloudRequest,cloudJson} from "@/lib/cloud";
 import {classifySaudiRelevance} from "@/lib/saudi-relevance";
+import {extractConfiguredSource} from "@/lib/source-benchmark";
 
 export const runtime="nodejs";
 export const maxDuration=60;
 export const dynamic="force-dynamic";
 
-type Source={id:string;name:string;website:string;metadata?:{feed_url?:string;feed_format?:string;feed_scope?:string}};
+type Source={id:string;name:string;website:string;domain:string;metadata?:Record<string,unknown>&{feed_url?:string;feed_format?:string;feed_scope?:string;extract_method?:string;extract_endpoint?:string;benchmark_run_id?:string;production_enabled?:boolean}};
 type FeedItem={title:string;description:string;url:string;publishedAt:string|null};
 
 const samePublisher=(host:string,originHost:string)=>{
@@ -89,27 +90,24 @@ async function readConfiguredRss(source:Source){
  return {url:feedUrl,httpStatus:response.status,contentType:response.headers.get("content-type")||"",format:json?"json":"xml",responseChars:rawBody.length,responseTruncated:rawBody.length>body.length,items:parseFeed(body,feedUrl)};
 }
 
-// Each publisher gets one explicit command. Add the next publisher here when its command is defined.
-const COMMANDS:Record<string,(source:Source)=>Promise<any>>={
- "src-003":readConfiguredRss,
- "src-004":readConfiguredRss,
- "src-012":readConfiguredRss,
- "src-155":readConfiguredRss,
- "src-156":readConfiguredRss
-};
+const BENCHMARK_ROLLOUT_RUN = "058185ef-6bb7-4feb-abf2-7f4b862529e1";
+const canScanSource = (source: Source) =>
+ source.id === "src-156" ||
+ (source.metadata?.production_enabled === true && source.metadata?.benchmark_run_id === BENCHMARK_ROLLOUT_RUN);
 
 export async function POST(req:Request){
  try{
   const body=await req.json();
-  const ids=Array.isArray(body.ids)?body.ids.slice(0,6).filter((id:any)=>typeof id==="string"&&id in COMMANDS):[];
+  const ids=Array.isArray(body.ids)?body.ids.slice(0,1).filter((id:any)=>typeof id==="string"&&/^src-\d{3}$/.test(id)):[];
   const runId=typeof body.runId==="string"&&/^[0-9a-f-]{36}$/i.test(body.runId)?body.runId:null;
   if(!ids.length||!runId)return NextResponse.json({error:"لا يوجد أمر فحص معرّف لهذا المصدر."},{status:400});
-  const query=new URLSearchParams({select:"id,name,website,metadata",id:"in.("+ids.join(",")+")"});
+  const query=new URLSearchParams({select:"id,name,website,domain,metadata",id:"in.("+ids.join(",")+")"});
   const sourceResponse=await cloudRequest("publisher_sources?"+query.toString());
-  const sources=await cloudJson<Source[]>(sourceResponse);
+  const sources=(await cloudJson<Source[]>(sourceResponse)).filter(canScanSource);
+  if(!sources.length)return NextResponse.json({error:"هذا المصدر ليس ضمن قائمة المصادر المعتمدة للتشغيل."},{status:403});
   const results=await Promise.all(sources.map(async(source)=>{
    try{
-    const feed=await COMMANDS[source.id](source);
+    const feed=source.id==="src-156"?await readConfiguredRss(source):await extractConfiguredSource(source);
     const enrichedFeed={...feed,classificationMode:"title-keyword-dictionary",classificationNote:"التصنيف يعتمد حصريًا على عنوان الخبر ومطابقته لقاموس الكلمات.",items:feed.items.map((item:any)=>({...item,relevance:classifySaudiRelevance(item.title)}))};
     return {id:source.id,name:source.name,website:source.website,status:"verified",connector:feed.format,feed:enrichedFeed,checkedAt:new Date().toISOString(),note:"تم جلب الأخبار وتصنيفها محليًا."};
    }catch(error){
