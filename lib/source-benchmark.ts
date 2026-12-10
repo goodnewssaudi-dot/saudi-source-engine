@@ -377,7 +377,7 @@ export async function extractConfiguredSource(source: Source) {
       if (/<sitemapindex\b/i.test(sitemap.text)) {
         const childUrls = [...sitemap.text.matchAll(/<sitemap\b[^>]*>[\s\S]*?<loc>\s*([\s\S]*?)\s*<\/loc>[\s\S]*?<\/sitemap>/gi)]
           .map(match => safeUrl(decode(match[1]), source.website))
-          .filter((value): value is string => Boolean(value) && !visited.has(value));
+          .filter((value): value is string => value !== null && !visited.has(value));
         const children = await Promise.all(childUrls.map(url => get(url, source.website)));
         queue.push(...children.filter(child => child.ok));
         continue;
