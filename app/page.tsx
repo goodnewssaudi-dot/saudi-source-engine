@@ -10,7 +10,7 @@ export default function Home(){
  const loading=!(ready.window&&ready.fonts&&ready.sources&&ready.globe&&ready.clocks.length===2);
  const [sources,setSources]=useState<Source[]>([]);
  const [results,setResults]=useState<Record<string,Result>>({});
- const [busy,setBusy]=useState(false);const [clearing,setClearing]=useState(false);const [refreshing,setRefreshing]=useState(false);const [progress,setProgress]=useState(0);const [message,setMessage]=useState("");
+ const [busy,setBusy]=useState(false);const [clearing,setClearing]=useState(false);const [refreshing,setRefreshing]=useState(false);const [progress,setProgress]=useState(0);const [scanCompleted,setScanCompleted]=useState(0);const [scanTotal,setScanTotal]=useState(0);const [scanDetail,setScanDetail]=useState("");const [message,setMessage]=useState("");
  const loaderVisible=loading||refreshing;
  useEffect(()=>{
   let active=true;
@@ -58,30 +58,38 @@ export default function Home(){
  const headlines=useMemo(()=>classifiedHeadlines.filter(item=>item.relevance.status==="include"),[classifiedHeadlines]);
  async function scan(){
   if(busy)return;
-  setBusy(true);setProgress(0);setMessage("جارٍ فحص خمسة مصادر إخبارية");
+  const all=sources.filter(source=>["src-003","src-004","src-012","src-155","src-156"].includes(source.id));
+  if(!all.length){setMessage("المصادر المحددة غير محمّلة");return}
+  setBusy(true);setProgress(0);setScanCompleted(0);setScanTotal(all.length);setScanDetail("تهيئة محرك الرصد");setMessage("جارٍ بدء الفحص");
   let runId="";let checkedCount=0;let collected:Result[]=[];
   try{
-   const start=await fetch("/api/scan-runs",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({requestedCount:5})});
+   const start=await fetch("/api/scan-runs",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({requestedCount:all.length})});
    if(!start.ok)throw new Error("تعذر إنشاء سجل الفحص");
    runId=(await start.json()).id;
-   const all=sources.filter(source=>["src-003","src-004","src-012","src-155","src-156"].includes(source.id));
-   if(!all.length)throw new Error("المصادر المحددة غير محمّلة");
-   for(let i=0;i<all.length;i+=6){
-    const r=await fetch("/api/discover",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({ids:all.slice(i,i+6).map(s=>s.id),runId})});
-    const d=await r.json();if(!r.ok)throw new Error(d.error||"فشل الفحص");
-    checkedCount+=Number(d.checked)||0;collected=[...collected,...(d.results||[])];
-    setResults(old=>({...old,...Object.fromEntries((d.results||[]).map((x:Result)=>[x.id,x]))}));
-    setProgress(Math.round(Math.min(i+6,all.length)/Math.max(all.length,1)*100));
+   for(let i=0;i<all.length;i++){
+    const source=all[i];
+    setScanDetail(`جارٍ الاتصال بـ ${source.name}`);
+    setMessage(`المصدر ${i+1} من ${all.length}`);
+    const r=await fetch("/api/discover",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({ids:[source.id],runId})});
+    const d=await r.json();if(!r.ok)throw new Error(d.error||`تعذر فحص ${source.name}`);
+    checkedCount+=Number(d.checked)||0;
+    const batch=(d.results||[]) as Result[];
+    collected=[...collected,...batch];
+    setResults(old=>({...old,...Object.fromEntries(batch.map(x=>[x.id,x]))}));
+    setScanCompleted(i+1);
+    setProgress(Math.round((i+1)/all.length*100));
+    setScanDetail(batch[0]?.status==="verified"?`اكتمل فحص ${source.name}`:`تعذّر الوصول إلى ${source.name}`);
    }
    const usable=collected.filter(x=>x.status==="verified"&&(x.feed?.items?.length||0)>0);
-   if(!usable.length)throw new Error(collected[0]?.note||"لم تُستخرج أي أخبار من موجز RSS");
-   await fetch("/api/scan-runs",{method:"PATCH",headers:{"content-type":"application/json"},signal:AbortSignal.timeout(5000),body:JSON.stringify({id:runId,status:"completed",checkedCount,verifiedCount:usable.length,unresolvedCount:collected.filter(x=>x.status==="unresolved").length})}).catch(()=>null);
+   await fetch("/api/scan-runs",{method:"PATCH",headers:{"content-type":"application/json"},signal:AbortSignal.timeout(5000),body:JSON.stringify({id:runId,status:usable.length?"completed":"failed",checkedCount,verifiedCount:usable.length,unresolvedCount:collected.filter(x=>x.status==="unresolved").length})}).catch(()=>null);
    const totalItems=usable.reduce((sum,x)=>sum+(x.feed?.items?.length||0),0);
+   setScanDetail("اكتمل فحص جميع المصادر");
    setMessage(`اكتمل الفحص: استُخرج ${totalItems} خبرًا من ${usable.length} مصادر`);
   }catch(error){
    if(runId)await fetch("/api/scan-runs",{method:"PATCH",headers:{"content-type":"application/json"},signal:AbortSignal.timeout(5000),body:JSON.stringify({id:runId,status:collected.some(x=>x.status==="verified"&&(x.feed?.items?.length||0)>0)?"partial":"failed",checkedCount,verifiedCount:collected.filter(x=>x.status==="verified"&&(x.feed?.items?.length||0)>0).length,unresolvedCount:collected.filter(x=>x.status==="unresolved").length,error:String(error)})}).catch(()=>{});
+   setScanDetail("توقف الفحص قبل اكتمال جميع المصادر");
    setMessage(error instanceof Error?error.message:"تعذر إكمال الفحص");
   }finally{setBusy(false);setProgress(0)}
  }
- return <><div className={`entryLoader${loaderVisible?"":" is-hidden"}`} aria-hidden={!loaderVisible}><div className="entryLoaderContent"><span className="entryLoaderWord">إدراك</span><span className="entryLoaderSpinner" aria-hidden="true"/></div></div><main className={loaderVisible?"appShell appShell-loading":"appShell appShell-ready"}><header className="instrumentHeader" dir="ltr"><CityClock timeZone="America/New_York" onReady={markClockReady} /><div className="brand"><DigitalGlobe onReady={markGlobeReady} /></div><CityClock timeZone="Asia/Riyadh" onReady={markClockReady} /></header><section className="toolbar"><button onClick={scan} disabled={busy||clearing||!sources.length}>{busy?"جارٍ الفحص…":"فحص المصادر"}</button></section>{(busy||message)&&<div className="scanline">{busy&&<div className="track"><b style={{width:progress+"%"}}/></div>}<small>{message} {busy?progress+"%":""}</small></div>}<section className="displayPanel"><div className="displayTop"><div><h2>مركز الرصد</h2></div><div className="monitorActions" dir="ltr"><button type="button" className="monitorAction" onClick={clearHeadlines} disabled={clearing||busy} aria-label="حذف جميع الأخبار" title="حذف جميع الأخبار"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v7m6-7v7"/></svg></button><button type="button" className="monitorAction" onClick={refreshPage} aria-label="تحديث الموقع" title="تحديث الموقع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg></button><button type="button" className="monitorAction planetAction" aria-label="الكوكب" title="الكوكب"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.8 9h16.4M3.8 15h16.4M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.1-3.6-8.5S9.6 5.8 12 3.5Z"/></svg></button></div></div><div className="displayBody">{headlines.length?headlines.map((item,i)=><a className="newsItem" key={item.url+"-"+i} href={item.url} target="_blank" rel="noreferrer"><span className="newsIndex">{String(i+1).padStart(2,"0")}</span><span className="newsContent"><b>{item.title}</b><small>{item.sourceName}{item.publishedAt?" · "+new Date(item.publishedAt).toLocaleString("ar-SA",{dateStyle:"medium",timeStyle:"short"}):""}</small></span><span className="newsArrow">↗</span></a>):<div className="emptyState"><div className="emptyGlyph">إ</div><strong>مساحة الرصد</strong><span>{busy?"يجري التقاط التحديثات من المصادر":"ستظهر الأخبار المستخرجة هنا تلقائيًا بعد فحص المصادر"}</span></div>}</div></section></main></>
+ return <><div className={`entryLoader${loaderVisible?"":" is-hidden"}`} aria-hidden={!loaderVisible}><div className="entryLoaderContent"><span className="entryLoaderWord">إدراك</span><span className="entryLoaderSpinner" aria-hidden="true"/></div></div><main className={loaderVisible?"appShell appShell-loading":"appShell appShell-ready"}><header className="instrumentHeader" dir="ltr"><CityClock timeZone="America/New_York" onReady={markClockReady} /><div className="brand"><DigitalGlobe onReady={markGlobeReady} /></div><CityClock timeZone="Asia/Riyadh" onReady={markClockReady} /></header><section className="toolbar"><button onClick={scan} disabled={busy||clearing||!sources.length}>{busy?"جارٍ الفحص…":"فحص المصادر"}</button></section>{(busy||message)&&<div className={`scanline${busy?" scanline-active":""}`}>{busy?<div className="scanProgressCard"><div className="scanProgressHead"><div className="scanProgressText"><span className="scanKicker">LIVE INTELLIGENCE</span><strong>{scanDetail}</strong></div><b className="scanPercent">{progress}<small>%</small></b></div><div className="track"><b style={{width:progress+"%"}}/></div><div className="scanProgressFoot"><span>{message}</span><span>{scanCompleted} / {scanTotal}</span></div></div>:<small>{message}</small>}</div>}<section className="displayPanel"><div className="displayTop"><div><h2>مركز الرصد</h2></div><div className="monitorActions" dir="ltr"><button type="button" className="monitorAction" onClick={clearHeadlines} disabled={clearing||busy} aria-label="حذف جميع الأخبار" title="حذف جميع الأخبار"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v7m6-7v7"/></svg></button><button type="button" className="monitorAction" onClick={refreshPage} aria-label="تحديث الموقع" title="تحديث الموقع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg></button><button type="button" className="monitorAction planetAction" aria-label="الكوكب" title="الكوكب"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.8 9h16.4M3.8 15h16.4M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.1-3.6-8.5S9.6 5.8 12 3.5Z"/></svg></button></div></div><div className="displayBody">{headlines.length?headlines.map((item,i)=><a className="newsItem" key={item.url+"-"+i} href={item.url} target="_blank" rel="noreferrer"><span className="newsIndex">{String(i+1).padStart(2,"0")}</span><span className="newsContent"><b>{item.title}</b><small>{item.sourceName}{item.publishedAt?" · "+new Date(item.publishedAt).toLocaleString("ar-SA",{dateStyle:"medium",timeStyle:"short"}):""}</small></span><span className="newsArrow">↗</span></a>):<div className="emptyState"><div className="emptyGlyph">إ</div><strong>مساحة الرصد</strong><span>{busy?"يجري التقاط التحديثات من المصادر":"ستظهر الأخبار المستخرجة هنا تلقائيًا بعد فحص المصادر"}</span></div>}</div></section></main></>
 }
