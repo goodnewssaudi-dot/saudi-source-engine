@@ -192,7 +192,7 @@ async function testSitemap(source: Source): Promise<MethodResult> {
     locations.push(...[...r.text.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/gi)].map(m => decode(m[1])).map(x => safeUrl(x, origin)).filter((x): x is string => Boolean(x)));
   }
   const unique = [...new Set(locations)];
-  const articleUrls = unique.filter(isArticlePath).slice(0, 4);
+  const articleUrls = unique.filter(x => isArticlePath(x.url)).slice(0, 4);
   const pages = await Promise.all(articleUrls.slice(0, 2).map(url => get(url, origin)));
   const articles = pages.filter(x => x.ok).map(x => ({ title: titleFromHtml(x.text), url: x.url, publishedAt: publishedFromHtml(x.text) })).filter(x => x.title.length > 5);
   return result(articles, 2 + responses.length + pages.length, unique.length ? "لم يمكن التحقق من صفحات مقالات داخل خريطة الموقع" : "لم تُعثر على Sitemap صالح");
@@ -250,6 +250,6 @@ export async function benchmarkSource(source: Source) {
     verification,
     qualityPercent: verification.checked ? Math.round(verification.valid / verification.checked * 100) : 0,
     checkedAt: new Date().toISOString(),
-    note: passed ? "اجتاز التحقق: طريقتا استخراج على الأقل؟ لا؛ طريقة واحدة على الأقل أخرجت عينتين موثقتين بنسبة سلامة 100%." : "لم يجتز جميع شروط القبول الصارمة."
+    note: passed ? "اجتاز التحقق: طريقة استخراج واحدة على الأقل أخرجت عينتين موثقتين بنسبة سلامة 100%." : "لم يجتز جميع شروط القبول الصارمة."
   };
 }
