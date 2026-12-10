@@ -13,14 +13,12 @@ Al Rajhi Bank,listed_company,en,Al Rajhi Bank,strong,Market-cap ranking; checked
 Al Rajhi Banking and Investment Corporation,listed_company,en,Al Rajhi Bank,strong,Market-cap ranking; checked 2026-12-09
 1120,listed_company,ticker,Al Rajhi Bank,strong,Market-cap ranking; checked 2026-12-09
 Al Rajhi,listed_company_alias,en,Al Rajhi Bank,strong,Alias; verify in context
-الراجحي,listed_company_alias,ar,Al Rajhi Bank,strong,Alias; verify in context
 Al Rajhi Bank Saudi,listed_company_context,en,Al Rajhi Bank,strong,Generated company-context form
 مصرف الراجحي السعودية,listed_company_context,ar,Al Rajhi Bank,strong,Generated company-context form
 Saudi National Bank,listed_company,en,Saudi National Bank,strong,Market-cap ranking; checked 2026-12-09
 البنك الأهلي السعودي,listed_company,ar,Saudi National Bank,strong,Market-cap ranking; checked 2026-12-09
 SNB,listed_company,en,Saudi National Bank,strong,Market-cap ranking; checked 2026-12-09
 1180,listed_company,ticker,Saudi National Bank,strong,Market-cap ranking; checked 2026-12-09
-البنك الأهلي,listed_company_alias,ar,Saudi National Bank,strong,Alias; verify in context
 Saudi National Bank Saudi,listed_company_context,en,Saudi National Bank,strong,Generated company-context form
 البنك الأهلي السعودي السعودية,listed_company_context,ar,Saudi National Bank,strong,Generated company-context form
 Ma’aden,listed_company,en,Ma’aden,strong,Market-cap ranking; checked 2026-12-09
@@ -116,7 +114,6 @@ Elm,listed_company,en,Elm,strong,Market-cap ranking; checked 2026-12-09
 شركة علم,listed_company,ar,Elm,strong,Market-cap ranking; checked 2026-12-09
 Elm Company,listed_company,en,Elm,strong,Market-cap ranking; checked 2026-12-09
 7203,listed_company,ticker,Elm,strong,Market-cap ranking; checked 2026-12-09
-علم,listed_company_alias,ar,Elm,strong,Alias; verify in context
 Elm Saudi,listed_company_context,en,Elm,strong,Generated company-context form
 شركة علم السعودية,listed_company_context,ar,Elm,strong,Generated company-context form
 Arab National Bank,listed_company,en,Arab National Bank,strong,Market-cap ranking; checked 2026-12-09
@@ -141,7 +138,6 @@ Bahri,listed_company,en,Bahri,strong,Market-cap ranking; checked 2026-12-09
 الشركة الوطنية السعودية للنقل البحري,listed_company,ar,Bahri,strong,Market-cap ranking; checked 2026-12-09
 National Shipping Company of Saudi Arabia,listed_company,en,Bahri,strong,Market-cap ranking; checked 2026-12-09
 4030,listed_company,ticker,Bahri,strong,Market-cap ranking; checked 2026-12-09
-بحري,listed_company_alias,ar,Bahri,strong,Alias; verify in context
 Bahri Saudi,listed_company_context,en,Bahri,strong,Generated company-context form
 الشركة الوطنية السعودية للنقل البحري السعودية,listed_company_context,ar,Bahri,strong,Generated company-context form
 Bupa Arabia,listed_company,en,Bupa Arabia,strong,Market-cap ranking; checked 2026-12-09
@@ -160,7 +156,6 @@ solutions by stc,listed_company,en,solutions by stc,strong,Market-cap ranking; c
 الشركة العربية لخدمات الإنترنت والاتصالات,listed_company,ar,solutions by stc,strong,Market-cap ranking; checked 2026-12-09
 Arabian Internet and Communication Services,listed_company,en,solutions by stc,strong,Market-cap ranking; checked 2026-12-09
 7202,listed_company,ticker,solutions by stc,strong,Market-cap ranking; checked 2026-12-09
-solutions,listed_company_alias,en,solutions by stc,strong,Alias; verify in context
 حلول إس تي سي,listed_company_alias,ar,solutions by stc,strong,Alias; verify in context
 حلول stc,listed_company_alias,ar,solutions by stc,strong,Alias; verify in context
 solutions by stc Saudi,listed_company_context,en,solutions by stc,strong,Generated company-context form
@@ -176,7 +171,6 @@ Jarir,listed_company,en,Jarir,strong,Market-cap ranking; checked 2026-12-09
 مكتبة جرير,listed_company,ar,Jarir,strong,Market-cap ranking; checked 2026-12-09
 Jarir Marketing,listed_company,en,Jarir,strong,Market-cap ranking; checked 2026-12-09
 4190,listed_company,ticker,Jarir,strong,Market-cap ranking; checked 2026-12-09
-جرير,listed_company_alias,ar,Jarir,strong,Alias; verify in context
 Jarir Saudi,listed_company_context,en,Jarir,strong,Generated company-context form
 مكتبة جرير السعودية,listed_company_context,ar,Jarir,strong,Generated company-context form
 Jabal Omar Development,listed_company,en,Jabal Omar Development,strong,Market-cap ranking; checked 2026-12-09
@@ -195,7 +189,6 @@ Tawuniya,listed_company,en,Tawuniya,strong,Market-cap ranking; checked 2026-12-0
 شركة التعاونية للتأمين,listed_company,ar,Tawuniya,strong,Market-cap ranking; checked 2026-12-09
 The Company for Cooperative Insurance,listed_company,en,Tawuniya,strong,Market-cap ranking; checked 2026-12-09
 8010,listed_company,ticker,Tawuniya,strong,Market-cap ranking; checked 2026-12-09
-التعاونية,listed_company_alias,ar,Tawuniya,strong,Alias; verify in context
 Tawuniya Saudi,listed_company_context,en,Tawuniya,strong,Generated company-context form
 شركة التعاونية للتأمين السعودية,listed_company_context,ar,Tawuniya,strong,Generated company-context form
 ADES Holding,listed_company,en,ADES Holding,strong,Market-cap ranking; checked 2026-12-09
@@ -342,7 +335,6 @@ MIS Saudi,listed_company_context,en,MIS,strong,Generated company-context form
 flynas,listed_company,en,flynas,strong,Market-cap ranking; checked 2026-12-09
 شركة طيران ناس,listed_company,ar,flynas,strong,Market-cap ranking; checked 2026-12-09
 4264,listed_company,ticker,flynas,strong,Market-cap ranking; checked 2026-12-09
-ناس,listed_company_alias,ar,flynas,strong,Alias; verify in context
 طيران ناس,listed_company_alias,ar,flynas,strong,Alias; verify in context
 flynas Saudi,listed_company_context,en,flynas,strong,Generated company-context form
 شركة طيران ناس السعودية,listed_company_context,ar,flynas,strong,Generated company-context form
@@ -462,7 +454,6 @@ Seera Group,listed_company,en,Seera Group,strong,Market-cap ranking; checked 202
 مجموعة سيرا القابضة,listed_company,ar,Seera Group,strong,Market-cap ranking; checked 2026-12-09
 Seera,listed_company,en,Seera Group,strong,Market-cap ranking; checked 2026-12-09
 1810,listed_company,ticker,Seera Group,strong,Market-cap ranking; checked 2026-12-09
-سيرا,listed_company_alias,ar,Seera Group,strong,Alias; verify in context
 Seera Group Saudi,listed_company_context,en,Seera Group,strong,Generated company-context form
 مجموعة سيرا القابضة السعودية,listed_company_context,ar,Seera Group,strong,Generated company-context form
 Knowledge Economic City,listed_company,en,Knowledge Economic City,strong,Market-cap ranking; checked 2026-12-09
@@ -560,7 +551,6 @@ Saudi Reinsurance,listed_company,en,Saudi Reinsurance,strong,Market-cap ranking;
 الشركة السعودية لإعادة التأمين,listed_company,ar,Saudi Reinsurance,strong,Market-cap ranking; checked 2026-12-09
 Saudi Re,listed_company,en,Saudi Reinsurance,strong,Market-cap ranking; checked 2026-12-09
 8200,listed_company,ticker,Saudi Reinsurance,strong,Market-cap ranking; checked 2026-12-09
-إعادة,listed_company_alias,ar,Saudi Reinsurance,strong,Alias; verify in context
 Saudi Reinsurance Saudi,listed_company_context,en,Saudi Reinsurance,strong,Generated company-context form
 الشركة السعودية لإعادة التأمين السعودية,listed_company_context,ar,Saudi Reinsurance,strong,Generated company-context form
 Arabian Contracting Services,listed_company,en,Arabian Contracting Services,strong,Market-cap ranking; checked 2026-12-09
@@ -610,7 +600,6 @@ Al-Dawaa Medical Services,listed_company,en,Al-Dawaa Medical Services,strong,Mar
 شركة الدواء للخدمات الطبية,listed_company,ar,Al-Dawaa Medical Services,strong,Market-cap ranking; checked 2026-12-09
 Al-Dawaa,listed_company,en,Al-Dawaa Medical Services,strong,Market-cap ranking; checked 2026-12-09
 4163,listed_company,ticker,Al-Dawaa Medical Services,strong,Market-cap ranking; checked 2026-12-09
-الدواء,listed_company_alias,ar,Al-Dawaa Medical Services,strong,Alias; verify in context
 Al-Dawaa Medical Services Saudi,listed_company_context,en,Al-Dawaa Medical Services,strong,Generated company-context form
 شركة الدواء للخدمات الطبية السعودية,listed_company_context,ar,Al-Dawaa Medical Services,strong,Generated company-context form
 Al Majed for Oud,listed_company,en,Al Majed for Oud,strong,Market-cap ranking; checked 2026-12-09
@@ -628,286 +617,182 @@ Budget Saudi Saudi,listed_company_context,en,Budget Saudi,strong,Generated compa
 الشركة المتحدة الدولية للمواصلات السعودية,listed_company_context,ar,Budget Saudi,strong,Generated company-context form
 وزارة الداخلية,government_entity,ar,وزارة الداخلية,strong,Bureau of Experts official nomenclature / government directory
 Ministry of Interior,government_entity,en,وزارة الداخلية,strong,Bureau of Experts official nomenclature / government directory
-الداخلية,government_entity_alias,ar,وزارة الداخلية,medium,Short form; context required
-Interior,government_entity_alias,en,وزارة الداخلية,medium,Short form; context required
 وزارة الدفاع,government_entity,ar,وزارة الدفاع,strong,Bureau of Experts official nomenclature / government directory
 Ministry of Defense,government_entity,en,وزارة الدفاع,strong,Bureau of Experts official nomenclature / government directory
-Defense,government_entity_alias,en,وزارة الدفاع,medium,Short form; context required
 وزارة الخارجية,government_entity,ar,وزارة الخارجية,strong,Bureau of Experts official nomenclature / government directory
 Ministry of Foreign Affairs,government_entity,en,وزارة الخارجية,strong,Bureau of Experts official nomenclature / government directory
-الخارجية,government_entity_alias,ar,وزارة الخارجية,medium,Short form; context required
-Foreign Affairs,government_entity_alias,en,وزارة الخارجية,medium,Short form; context required
 وزارة المالية,government_entity,ar,وزارة المالية,strong,Bureau of Experts official nomenclature / government directory
 Ministry of Finance,government_entity,en,وزارة المالية,strong,Bureau of Experts official nomenclature / government directory
-Finance,government_entity_alias,en,وزارة المالية,medium,Short form; context required
 وزارة العدل,government_entity,ar,وزارة العدل,strong,Bureau of Experts official nomenclature / government directory
 Ministry of Justice,government_entity,en,وزارة العدل,strong,Bureau of Experts official nomenclature / government directory
-العدل,government_entity_alias,ar,وزارة العدل,medium,Short form; context required
-Justice,government_entity_alias,en,وزارة العدل,medium,Short form; context required
 وزارة الصحة,government_entity,ar,وزارة الصحة,strong,Bureau of Experts official nomenclature / government directory
 Ministry of Health,government_entity,en,وزارة الصحة,strong,Bureau of Experts official nomenclature / government directory
-الصحة,government_entity_alias,ar,وزارة الصحة,medium,Short form; context required
-Health,government_entity_alias,en,وزارة الصحة,medium,Short form; context required
 وزارة التعليم,government_entity,ar,وزارة التعليم,strong,Bureau of Experts official nomenclature / government directory
 Ministry of Education,government_entity,en,وزارة التعليم,strong,Bureau of Experts official nomenclature / government directory
-Education,government_entity_alias,en,وزارة التعليم,medium,Short form; context required
 وزارة التجارة,government_entity,ar,وزارة التجارة,strong,Bureau of Experts official nomenclature / government directory
 Ministry of Commerce,government_entity,en,وزارة التجارة,strong,Bureau of Experts official nomenclature / government directory
-التجارة,government_entity_alias,ar,وزارة التجارة,medium,Short form; context required
-Commerce,government_entity_alias,en,وزارة التجارة,medium,Short form; context required
 وزارة الاستثمار,government_entity,ar,وزارة الاستثمار,strong,Bureau of Experts official nomenclature / government directory
 Ministry of Investment,government_entity,en,وزارة الاستثمار,strong,Bureau of Experts official nomenclature / government directory
-الاستثمار,government_entity_alias,ar,وزارة الاستثمار,medium,Short form; context required
-Investment,government_entity_alias,en,وزارة الاستثمار,medium,Short form; context required
 وزارة الطاقة,government_entity,ar,وزارة الطاقة,strong,Bureau of Experts official nomenclature / government directory
 Ministry of Energy,government_entity,en,وزارة الطاقة,strong,Bureau of Experts official nomenclature / government directory
-Energy,government_entity_alias,en,وزارة الطاقة,medium,Short form; context required
 وزارة الصناعة والثروة المعدنية,government_entity,ar,وزارة الصناعة والثروة المعدنية,strong,Bureau of Experts official nomenclature / government directory
 Ministry of Industry and Mineral Resources,government_entity,en,وزارة الصناعة والثروة المعدنية,strong,Bureau of Experts official nomenclature / government directory
-الصناعة والثروة المعدنية,government_entity_alias,ar,وزارة الصناعة والثروة المعدنية,medium,Short form; context required
-Industry and Mineral Resources,government_entity_alias,en,وزارة الصناعة والثروة المعدنية,medium,Short form; context required
 وزارة الموارد البشرية والتنمية الاجتماعية,government_entity,ar,وزارة الموارد البشرية والتنمية الاجتماعية,strong,Bureau of Experts official nomenclature / government directory
 Ministry of Human Resources and Social Development,government_entity,en,وزارة الموارد البشرية والتنمية الاجتماعية,strong,Bureau of Experts official nomenclature / government directory
-الموارد البشرية والتنمية الاجتماعية,government_entity_alias,ar,وزارة الموارد البشرية والتنمية الاجتماعية,medium,Short form; context required
-Human Resources and Social Development,government_entity_alias,en,وزارة الموارد البشرية والتنمية الاجتماعية,medium,Short form; context required
 وزارة البيئة والمياه والزراعة,government_entity,ar,وزارة البيئة والمياه والزراعة,strong,Bureau of Experts official nomenclature / government directory
 "Ministry of Environment, Water and Agriculture",government_entity,en,وزارة البيئة والمياه والزراعة,strong,Bureau of Experts official nomenclature / government directory
-البيئة والمياه والزراعة,government_entity_alias,ar,وزارة البيئة والمياه والزراعة,medium,Short form; context required
-"Environment, Water and Agriculture",government_entity_alias,en,وزارة البيئة والمياه والزراعة,medium,Short form; context required
 وزارة النقل والخدمات اللوجستية,government_entity,ar,وزارة النقل والخدمات اللوجستية,strong,Bureau of Experts official nomenclature / government directory
 Ministry of Transport and Logistic Services,government_entity,en,وزارة النقل والخدمات اللوجستية,strong,Bureau of Experts official nomenclature / government directory
-النقل والخدمات اللوجستية,government_entity_alias,ar,وزارة النقل والخدمات اللوجستية,medium,Short form; context required
-Transport and Logistic Services,government_entity_alias,en,وزارة النقل والخدمات اللوجستية,medium,Short form; context required
 وزارة الإعلام,government_entity,ar,وزارة الإعلام,strong,Bureau of Experts official nomenclature / government directory
 Ministry of Media,government_entity,en,وزارة الإعلام,strong,Bureau of Experts official nomenclature / government directory
-الإعلام,government_entity_alias,ar,وزارة الإعلام,medium,Short form; context required
-Media,government_entity_alias,en,وزارة الإعلام,medium,Short form; context required
 وزارة الثقافة,government_entity,ar,وزارة الثقافة,strong,Bureau of Experts official nomenclature / government directory
 Ministry of Culture,government_entity,en,وزارة الثقافة,strong,Bureau of Experts official nomenclature / government directory
-الثقافة,government_entity_alias,ar,وزارة الثقافة,medium,Short form; context required
-Culture,government_entity_alias,en,وزارة الثقافة,medium,Short form; context required
 وزارة السياحة,government_entity,ar,وزارة السياحة,strong,Bureau of Experts official nomenclature / government directory
 Ministry of Tourism,government_entity,en,وزارة السياحة,strong,Bureau of Experts official nomenclature / government directory
-السياحة,government_entity_alias,ar,وزارة السياحة,medium,Short form; context required
-Tourism,government_entity_alias,en,وزارة السياحة,medium,Short form; context required
 وزارة الرياضة,government_entity,ar,وزارة الرياضة,strong,Bureau of Experts official nomenclature / government directory
 Ministry of Sport,government_entity,en,وزارة الرياضة,strong,Bureau of Experts official nomenclature / government directory
-الرياضة,government_entity_alias,ar,وزارة الرياضة,medium,Short form; context required
-Sport,government_entity_alias,en,وزارة الرياضة,medium,Short form; context required
 وزارة الحج والعمرة,government_entity,ar,وزارة الحج والعمرة,strong,Bureau of Experts official nomenclature / government directory
 Ministry of Hajj and Umrah,government_entity,en,وزارة الحج والعمرة,strong,Bureau of Experts official nomenclature / government directory
-الحج والعمرة,government_entity_alias,ar,وزارة الحج والعمرة,medium,Short form; context required
-Hajj and Umrah,government_entity_alias,en,وزارة الحج والعمرة,medium,Short form; context required
 وزارة الشؤون الإسلامية والدعوة والإرشاد,government_entity,ar,وزارة الشؤون الإسلامية والدعوة والإرشاد,strong,Bureau of Experts official nomenclature / government directory
 "Ministry of Islamic Affairs, Dawah and Guidance",government_entity,en,وزارة الشؤون الإسلامية والدعوة والإرشاد,strong,Bureau of Experts official nomenclature / government directory
-الشؤون الإسلامية والدعوة والإرشاد,government_entity_alias,ar,وزارة الشؤون الإسلامية والدعوة والإرشاد,medium,Short form; context required
-"Islamic Affairs, Dawah and Guidance",government_entity_alias,en,وزارة الشؤون الإسلامية والدعوة والإرشاد,medium,Short form; context required
 وزارة الحرس الوطني,government_entity,ar,وزارة الحرس الوطني,strong,Bureau of Experts official nomenclature / government directory
 Ministry of National Guard,government_entity,en,وزارة الحرس الوطني,strong,Bureau of Experts official nomenclature / government directory
-الحرس الوطني,government_entity_alias,ar,وزارة الحرس الوطني,medium,Short form; context required
-National Guard,government_entity_alias,en,وزارة الحرس الوطني,medium,Short form; context required
 وزارة الاقتصاد والتخطيط,government_entity,ar,وزارة الاقتصاد والتخطيط,strong,Bureau of Experts official nomenclature / government directory
 Ministry of Economy and Planning,government_entity,en,وزارة الاقتصاد والتخطيط,strong,Bureau of Experts official nomenclature / government directory
-الاقتصاد والتخطيط,government_entity_alias,ar,وزارة الاقتصاد والتخطيط,medium,Short form; context required
-Economy and Planning,government_entity_alias,en,وزارة الاقتصاد والتخطيط,medium,Short form; context required
 وزارة البلديات والإسكان,government_entity,ar,وزارة البلديات والإسكان,strong,Bureau of Experts official nomenclature / government directory
 Ministry of Municipalities and Housing,government_entity,en,وزارة البلديات والإسكان,strong,Bureau of Experts official nomenclature / government directory
-البلديات والإسكان,government_entity_alias,ar,وزارة البلديات والإسكان,medium,Short form; context required
-Municipalities and Housing,government_entity_alias,en,وزارة البلديات والإسكان,medium,Short form; context required
 وزارة الاتصالات وتقنية المعلومات,government_entity,ar,وزارة الاتصالات وتقنية المعلومات,strong,Bureau of Experts official nomenclature / government directory
 Ministry of Communications and Information Technology,government_entity,en,وزارة الاتصالات وتقنية المعلومات,strong,Bureau of Experts official nomenclature / government directory
-الاتصالات وتقنية المعلومات,government_entity_alias,ar,وزارة الاتصالات وتقنية المعلومات,medium,Short form; context required
-Communications and Information Technology,government_entity_alias,en,وزارة الاتصالات وتقنية المعلومات,medium,Short form; context required
 البنك المركزي السعودي,government_entity,ar,البنك المركزي السعودي,strong,Bureau of Experts official nomenclature / government directory
 Saudi Central Bank,government_entity,en,البنك المركزي السعودي,strong,Bureau of Experts official nomenclature / government directory
 ساما,government_entity,ar,ساما,strong,Bureau of Experts official nomenclature / government directory
 SAMA,government_entity,en,ساما,strong,Bureau of Experts official nomenclature / government directory
 هيئة السوق المالية,government_entity,ar,هيئة السوق المالية,strong,Bureau of Experts official nomenclature / government directory
 Capital Market Authority,government_entity,en,هيئة السوق المالية,strong,Bureau of Experts official nomenclature / government directory
-السوق المالية,government_entity_alias,ar,هيئة السوق المالية,medium,Short form; context required
 هيئة الزكاة والضريبة والجمارك,government_entity,ar,هيئة الزكاة والضريبة والجمارك,strong,Bureau of Experts official nomenclature / government directory
 "Zakat, Tax and Customs Authority",government_entity,en,هيئة الزكاة والضريبة والجمارك,strong,Bureau of Experts official nomenclature / government directory
-الزكاة والضريبة والجمارك,government_entity_alias,ar,هيئة الزكاة والضريبة والجمارك,medium,Short form; context required
 هيئة الرقابة ومكافحة الفساد,government_entity,ar,هيئة الرقابة ومكافحة الفساد,strong,Bureau of Experts official nomenclature / government directory
 Oversight and Anti-Corruption Authority,government_entity,en,هيئة الرقابة ومكافحة الفساد,strong,Bureau of Experts official nomenclature / government directory
-الرقابة ومكافحة الفساد,government_entity_alias,ar,هيئة الرقابة ومكافحة الفساد,medium,Short form; context required
 نزاهة,government_entity,ar,نزاهة,strong,Bureau of Experts official nomenclature / government directory
 Nazaha,government_entity,en,نزاهة,strong,Bureau of Experts official nomenclature / government directory
 الهيئة العامة للإحصاء,government_entity,ar,الهيئة العامة للإحصاء,strong,Bureau of Experts official nomenclature / government directory
 General Authority for Statistics,government_entity,en,الهيئة العامة للإحصاء,strong,Bureau of Experts official nomenclature / government directory
-العامة للإحصاء,government_entity_alias,ar,الهيئة العامة للإحصاء,medium,Short form; context required
 الهيئة العامة للغذاء والدواء,government_entity,ar,الهيئة العامة للغذاء والدواء,strong,Bureau of Experts official nomenclature / government directory
 Saudi Food and Drug Authority,government_entity,en,الهيئة العامة للغذاء والدواء,strong,Bureau of Experts official nomenclature / government directory
-العامة للغذاء والدواء,government_entity_alias,ar,الهيئة العامة للغذاء والدواء,medium,Short form; context required
 هيئة الاتصالات والفضاء والتقنية,government_entity,ar,هيئة الاتصالات والفضاء والتقنية,strong,Bureau of Experts official nomenclature / government directory
 "Communications, Space and Technology Commission",government_entity,en,هيئة الاتصالات والفضاء والتقنية,strong,Bureau of Experts official nomenclature / government directory
-الاتصالات والفضاء والتقنية,government_entity_alias,ar,هيئة الاتصالات والفضاء والتقنية,medium,Short form; context required
 هيئة الحكومة الرقمية,government_entity,ar,هيئة الحكومة الرقمية,strong,Bureau of Experts official nomenclature / government directory
 Digital Government Authority,government_entity,en,هيئة الحكومة الرقمية,strong,Bureau of Experts official nomenclature / government directory
-الحكومة الرقمية,government_entity_alias,ar,هيئة الحكومة الرقمية,medium,Short form; context required
 الهيئة السعودية للبيانات والذكاء الاصطناعي,government_entity,ar,الهيئة السعودية للبيانات والذكاء الاصطناعي,strong,Bureau of Experts official nomenclature / government directory
 Saudi Data and AI Authority,government_entity,en,الهيئة السعودية للبيانات والذكاء الاصطناعي,strong,Bureau of Experts official nomenclature / government directory
-السعودية للبيانات والذكاء الاصطناعي,government_entity_alias,ar,الهيئة السعودية للبيانات والذكاء الاصطناعي,medium,Short form; context required
 سدايا,government_entity,ar,سدايا,strong,Bureau of Experts official nomenclature / government directory
 SDAIA,government_entity,en,سدايا,strong,Bureau of Experts official nomenclature / government directory
 الهيئة الوطنية للأمن السيبراني,government_entity,ar,الهيئة الوطنية للأمن السيبراني,strong,Bureau of Experts official nomenclature / government directory
 National Cybersecurity Authority,government_entity,en,الهيئة الوطنية للأمن السيبراني,strong,Bureau of Experts official nomenclature / government directory
-الوطنية للأمن السيبراني,government_entity_alias,ar,الهيئة الوطنية للأمن السيبراني,medium,Short form; context required
 الهيئة العامة للطيران المدني,government_entity,ar,الهيئة العامة للطيران المدني,strong,Bureau of Experts official nomenclature / government directory
 General Authority of Civil Aviation,government_entity,en,الهيئة العامة للطيران المدني,strong,Bureau of Experts official nomenclature / government directory
-العامة للطيران المدني,government_entity_alias,ar,الهيئة العامة للطيران المدني,medium,Short form; context required
 الهيئة العامة للموانئ,government_entity,ar,الهيئة العامة للموانئ,strong,Bureau of Experts official nomenclature / government directory
 Saudi Ports Authority,government_entity,en,الهيئة العامة للموانئ,strong,Bureau of Experts official nomenclature / government directory
-العامة للموانئ,government_entity_alias,ar,الهيئة العامة للموانئ,medium,Short form; context required
 الهيئة العامة للنقل,government_entity,ar,الهيئة العامة للنقل,strong,Bureau of Experts official nomenclature / government directory
 Transport General Authority,government_entity,en,الهيئة العامة للنقل,strong,Bureau of Experts official nomenclature / government directory
-العامة للنقل,government_entity_alias,ar,الهيئة العامة للنقل,medium,Short form; context required
 الهيئة العامة للعقار,government_entity,ar,الهيئة العامة للعقار,strong,Bureau of Experts official nomenclature / government directory
 Real Estate General Authority,government_entity,en,الهيئة العامة للعقار,strong,Bureau of Experts official nomenclature / government directory
-العامة للعقار,government_entity_alias,ar,الهيئة العامة للعقار,medium,Short form; context required
 الهيئة العامة للترفيه,government_entity,ar,الهيئة العامة للترفيه,strong,Bureau of Experts official nomenclature / government directory
 General Entertainment Authority,government_entity,en,الهيئة العامة للترفيه,strong,Bureau of Experts official nomenclature / government directory
-العامة للترفيه,government_entity_alias,ar,الهيئة العامة للترفيه,medium,Short form; context required
 الهيئة العامة للمنشآت الصغيرة والمتوسطة,government_entity,ar,الهيئة العامة للمنشآت الصغيرة والمتوسطة,strong,Bureau of Experts official nomenclature / government directory
 Small and Medium Enterprises General Authority,government_entity,en,الهيئة العامة للمنشآت الصغيرة والمتوسطة,strong,Bureau of Experts official nomenclature / government directory
-العامة للمنشآت الصغيرة والمتوسطة,government_entity_alias,ar,الهيئة العامة للمنشآت الصغيرة والمتوسطة,medium,Short form; context required
 منشآت,government_entity,ar,منشآت,strong,Bureau of Experts official nomenclature / government directory
 Monsha'at,government_entity,en,منشآت,strong,Bureau of Experts official nomenclature / government directory
 الهيئة العامة للمنافسة,government_entity,ar,الهيئة العامة للمنافسة,strong,Bureau of Experts official nomenclature / government directory
 General Authority for Competition,government_entity,en,الهيئة العامة للمنافسة,strong,Bureau of Experts official nomenclature / government directory
-العامة للمنافسة,government_entity_alias,ar,الهيئة العامة للمنافسة,medium,Short form; context required
 الهيئة العامة للصناعات العسكرية,government_entity,ar,الهيئة العامة للصناعات العسكرية,strong,Bureau of Experts official nomenclature / government directory
 General Authority for Military Industries,government_entity,en,الهيئة العامة للصناعات العسكرية,strong,Bureau of Experts official nomenclature / government directory
-العامة للصناعات العسكرية,government_entity_alias,ar,الهيئة العامة للصناعات العسكرية,medium,Short form; context required
 الهيئة العامة للأوقاف,government_entity,ar,الهيئة العامة للأوقاف,strong,Bureau of Experts official nomenclature / government directory
 General Authority for Awqaf,government_entity,en,الهيئة العامة للأوقاف,strong,Bureau of Experts official nomenclature / government directory
-العامة للأوقاف,government_entity_alias,ar,الهيئة العامة للأوقاف,medium,Short form; context required
 الهيئة العامة لعقارات الدولة,government_entity,ar,الهيئة العامة لعقارات الدولة,strong,Bureau of Experts official nomenclature / government directory
 State Properties General Authority,government_entity,en,الهيئة العامة لعقارات الدولة,strong,Bureau of Experts official nomenclature / government directory
-العامة لعقارات الدولة,government_entity_alias,ar,الهيئة العامة لعقارات الدولة,medium,Short form; context required
 هيئة المحتوى المحلي والمشتريات الحكومية,government_entity,ar,هيئة المحتوى المحلي والمشتريات الحكومية,strong,Bureau of Experts official nomenclature / government directory
 Local Content and Government Procurement Authority,government_entity,en,هيئة المحتوى المحلي والمشتريات الحكومية,strong,Bureau of Experts official nomenclature / government directory
-المحتوى المحلي والمشتريات الحكومية,government_entity_alias,ar,هيئة المحتوى المحلي والمشتريات الحكومية,medium,Short form; context required
 هيئة كفاءة الإنفاق والمشروعات الحكومية,government_entity,ar,هيئة كفاءة الإنفاق والمشروعات الحكومية,strong,Bureau of Experts official nomenclature / government directory
 Expenditure and Projects Efficiency Authority,government_entity,en,هيئة كفاءة الإنفاق والمشروعات الحكومية,strong,Bureau of Experts official nomenclature / government directory
-كفاءة الإنفاق والمشروعات الحكومية,government_entity_alias,ar,هيئة كفاءة الإنفاق والمشروعات الحكومية,medium,Short form; context required
 هيئة تنمية البحث والتطوير والابتكار,government_entity,ar,هيئة تنمية البحث والتطوير والابتكار,strong,Bureau of Experts official nomenclature / government directory
 Research Development and Innovation Authority,government_entity,en,هيئة تنمية البحث والتطوير والابتكار,strong,Bureau of Experts official nomenclature / government directory
-تنمية البحث والتطوير والابتكار,government_entity_alias,ar,هيئة تنمية البحث والتطوير والابتكار,medium,Short form; context required
 هيئة تنمية الصادرات السعودية,government_entity,ar,هيئة تنمية الصادرات السعودية,strong,Bureau of Experts official nomenclature / government directory
 Saudi Exports Development Authority,government_entity,en,هيئة تنمية الصادرات السعودية,strong,Bureau of Experts official nomenclature / government directory
-تنمية الصادرات السعودية,government_entity_alias,ar,هيئة تنمية الصادرات السعودية,medium,Short form; context required
 هيئة المساحة الجيولوجية السعودية,government_entity,ar,هيئة المساحة الجيولوجية السعودية,strong,Bureau of Experts official nomenclature / government directory
 Saudi Geological Survey,government_entity,en,هيئة المساحة الجيولوجية السعودية,strong,Bureau of Experts official nomenclature / government directory
-المساحة الجيولوجية السعودية,government_entity_alias,ar,هيئة المساحة الجيولوجية السعودية,medium,Short form; context required
 هيئة التراث,government_entity,ar,هيئة التراث,strong,Bureau of Experts official nomenclature / government directory
 Heritage Commission,government_entity,en,هيئة التراث,strong,Bureau of Experts official nomenclature / government directory
-التراث,government_entity_alias,ar,هيئة التراث,medium,Short form; context required
 هيئة المتاحف,government_entity,ar,هيئة المتاحف,strong,Bureau of Experts official nomenclature / government directory
 Museums Commission,government_entity,en,هيئة المتاحف,strong,Bureau of Experts official nomenclature / government directory
-المتاحف,government_entity_alias,ar,هيئة المتاحف,medium,Short form; context required
 هيئة الأفلام,government_entity,ar,هيئة الأفلام,strong,Bureau of Experts official nomenclature / government directory
 Film Commission,government_entity,en,هيئة الأفلام,strong,Bureau of Experts official nomenclature / government directory
-الأفلام,government_entity_alias,ar,هيئة الأفلام,medium,Short form; context required
 هيئة الأزياء,government_entity,ar,هيئة الأزياء,strong,Bureau of Experts official nomenclature / government directory
 Fashion Commission,government_entity,en,هيئة الأزياء,strong,Bureau of Experts official nomenclature / government directory
-الأزياء,government_entity_alias,ar,هيئة الأزياء,medium,Short form; context required
 هيئة الموسيقى,government_entity,ar,هيئة الموسيقى,strong,Bureau of Experts official nomenclature / government directory
 Music Commission,government_entity,en,هيئة الموسيقى,strong,Bureau of Experts official nomenclature / government directory
-الموسيقى,government_entity_alias,ar,هيئة الموسيقى,medium,Short form; context required
 هيئة فنون الطهي,government_entity,ar,هيئة فنون الطهي,strong,Bureau of Experts official nomenclature / government directory
 Culinary Arts Commission,government_entity,en,هيئة فنون الطهي,strong,Bureau of Experts official nomenclature / government directory
-فنون الطهي,government_entity_alias,ar,هيئة فنون الطهي,medium,Short form; context required
 هيئة فنون العمارة والتصميم,government_entity,ar,هيئة فنون العمارة والتصميم,strong,Bureau of Experts official nomenclature / government directory
 Architecture and Design Commission,government_entity,en,هيئة فنون العمارة والتصميم,strong,Bureau of Experts official nomenclature / government directory
-فنون العمارة والتصميم,government_entity_alias,ar,هيئة فنون العمارة والتصميم,medium,Short form; context required
 هيئة الأدب والنشر والترجمة,government_entity,ar,هيئة الأدب والنشر والترجمة,strong,Bureau of Experts official nomenclature / government directory
 "Literature, Publishing and Translation Commission",government_entity,en,هيئة الأدب والنشر والترجمة,strong,Bureau of Experts official nomenclature / government directory
-الأدب والنشر والترجمة,government_entity_alias,ar,هيئة الأدب والنشر والترجمة,medium,Short form; context required
 هيئة المسرح والفنون الأدائية,government_entity,ar,هيئة المسرح والفنون الأدائية,strong,Bureau of Experts official nomenclature / government directory
 Theater and Performing Arts Commission,government_entity,en,هيئة المسرح والفنون الأدائية,strong,Bureau of Experts official nomenclature / government directory
-المسرح والفنون الأدائية,government_entity_alias,ar,هيئة المسرح والفنون الأدائية,medium,Short form; context required
 هيئة المكتبات,government_entity,ar,هيئة المكتبات,strong,Bureau of Experts official nomenclature / government directory
 Libraries Commission,government_entity,en,هيئة المكتبات,strong,Bureau of Experts official nomenclature / government directory
-المكتبات,government_entity_alias,ar,هيئة المكتبات,medium,Short form; context required
 هيئة الفنون البصرية,government_entity,ar,هيئة الفنون البصرية,strong,Bureau of Experts official nomenclature / government directory
 Visual Arts Commission,government_entity,en,هيئة الفنون البصرية,strong,Bureau of Experts official nomenclature / government directory
-الفنون البصرية,government_entity_alias,ar,هيئة الفنون البصرية,medium,Short form; context required
 هيئة تقويم التعليم والتدريب,government_entity,ar,هيئة تقويم التعليم والتدريب,strong,Bureau of Experts official nomenclature / government directory
 Education and Training Evaluation Commission,government_entity,en,هيئة تقويم التعليم والتدريب,strong,Bureau of Experts official nomenclature / government directory
-تقويم التعليم والتدريب,government_entity_alias,ar,هيئة تقويم التعليم والتدريب,medium,Short form; context required
 هيئة التخصصات الصحية,government_entity,ar,هيئة التخصصات الصحية,strong,Bureau of Experts official nomenclature / government directory
 Saudi Commission for Health Specialties,government_entity,en,هيئة التخصصات الصحية,strong,Bureau of Experts official nomenclature / government directory
-التخصصات الصحية,government_entity_alias,ar,هيئة التخصصات الصحية,medium,Short form; context required
 هيئة الهلال الأحمر السعودي,government_entity,ar,هيئة الهلال الأحمر السعودي,strong,Bureau of Experts official nomenclature / government directory
 Saudi Red Crescent Authority,government_entity,en,هيئة الهلال الأحمر السعودي,strong,Bureau of Experts official nomenclature / government directory
-الهلال الأحمر السعودي,government_entity_alias,ar,هيئة الهلال الأحمر السعودي,medium,Short form; context required
 هيئة الصحة العامة,government_entity,ar,هيئة الصحة العامة,strong,Bureau of Experts official nomenclature / government directory
 Public Health Authority,government_entity,en,هيئة الصحة العامة,strong,Bureau of Experts official nomenclature / government directory
-الصحة العامة,government_entity_alias,ar,هيئة الصحة العامة,medium,Short form; context required
 هيئة حقوق الإنسان,government_entity,ar,هيئة حقوق الإنسان,strong,Bureau of Experts official nomenclature / government directory
 Human Rights Commission,government_entity,en,هيئة حقوق الإنسان,strong,Bureau of Experts official nomenclature / government directory
-حقوق الإنسان,government_entity_alias,ar,هيئة حقوق الإنسان,medium,Short form; context required
 هيئة الملكية الفكرية,government_entity,ar,هيئة الملكية الفكرية,strong,Bureau of Experts official nomenclature / government directory
 Saudi Authority for Intellectual Property,government_entity,en,هيئة الملكية الفكرية,strong,Bureau of Experts official nomenclature / government directory
-الملكية الفكرية,government_entity_alias,ar,هيئة الملكية الفكرية,medium,Short form; context required
 هيئة المحامين,government_entity,ar,هيئة المحامين,strong,Bureau of Experts official nomenclature / government directory
 Saudi Bar Association,government_entity,en,هيئة المحامين,strong,Bureau of Experts official nomenclature / government directory
-المحامين,government_entity_alias,ar,هيئة المحامين,medium,Short form; context required
 هيئة المهندسين,government_entity,ar,هيئة المهندسين,strong,Bureau of Experts official nomenclature / government directory
 Saudi Council of Engineers,government_entity,en,هيئة المهندسين,strong,Bureau of Experts official nomenclature / government directory
-المهندسين,government_entity_alias,ar,هيئة المهندسين,medium,Short form; context required
 هيئة المقاولين,government_entity,ar,هيئة المقاولين,strong,Bureau of Experts official nomenclature / government directory
 Saudi Contractors Authority,government_entity,en,هيئة المقاولين,strong,Bureau of Experts official nomenclature / government directory
-المقاولين,government_entity_alias,ar,هيئة المقاولين,medium,Short form; context required
 هيئة الرقابة النووية والإشعاعية,government_entity,ar,هيئة الرقابة النووية والإشعاعية,strong,Bureau of Experts official nomenclature / government directory
 Nuclear and Radiological Regulatory Commission,government_entity,en,هيئة الرقابة النووية والإشعاعية,strong,Bureau of Experts official nomenclature / government directory
-الرقابة النووية والإشعاعية,government_entity_alias,ar,هيئة الرقابة النووية والإشعاعية,medium,Short form; context required
 هيئة المساحة والمعلومات الجيومكانية,government_entity,ar,هيئة المساحة والمعلومات الجيومكانية,strong,Bureau of Experts official nomenclature / government directory
 General Authority for Survey and Geospatial Information,government_entity,en,هيئة المساحة والمعلومات الجيومكانية,strong,Bureau of Experts official nomenclature / government directory
-المساحة والمعلومات الجيومكانية,government_entity_alias,ar,هيئة المساحة والمعلومات الجيومكانية,medium,Short form; context required
 الهيئة الملكية للجبيل وينبع,government_entity,ar,الهيئة الملكية للجبيل وينبع,strong,Bureau of Experts official nomenclature / government directory
 Royal Commission for Jubail and Yanbu,government_entity,en,الهيئة الملكية للجبيل وينبع,strong,Bureau of Experts official nomenclature / government directory
-الملكية للجبيل وينبع,government_entity_alias,ar,الهيئة الملكية للجبيل وينبع,medium,Short form; context required
 الهيئة الملكية لمحافظة العلا,government_entity,ar,الهيئة الملكية لمحافظة العلا,strong,Bureau of Experts official nomenclature / government directory
 Royal Commission for AlUla,government_entity,en,الهيئة الملكية لمحافظة العلا,strong,Bureau of Experts official nomenclature / government directory
-الملكية لمحافظة العلا,government_entity_alias,ar,الهيئة الملكية لمحافظة العلا,medium,Short form; context required
 الهيئة الملكية لمدينة الرياض,government_entity,ar,الهيئة الملكية لمدينة الرياض,strong,Bureau of Experts official nomenclature / government directory
 Royal Commission for Riyadh City,government_entity,en,الهيئة الملكية لمدينة الرياض,strong,Bureau of Experts official nomenclature / government directory
-الملكية لمدينة الرياض,government_entity_alias,ar,الهيئة الملكية لمدينة الرياض,medium,Short form; context required
 الهيئة الملكية لمدينة مكة المكرمة والمشاعر المقدسة,government_entity,ar,الهيئة الملكية لمدينة مكة المكرمة والمشاعر المقدسة,strong,Bureau of Experts official nomenclature / government directory
 Royal Commission for Makkah City and Holy Sites,government_entity,en,الهيئة الملكية لمدينة مكة المكرمة والمشاعر المقدسة,strong,Bureau of Experts official nomenclature / government directory
-الملكية لمدينة مكة المكرمة والمشاعر المقدسة,government_entity_alias,ar,الهيئة الملكية لمدينة مكة المكرمة والمشاعر المقدسة,medium,Short form; context required
 هيئة تطوير بوابة الدرعية,government_entity,ar,هيئة تطوير بوابة الدرعية,strong,Bureau of Experts official nomenclature / government directory
 Diriyah Gate Development Authority,government_entity,en,هيئة تطوير بوابة الدرعية,strong,Bureau of Experts official nomenclature / government directory
-تطوير بوابة الدرعية,government_entity_alias,ar,هيئة تطوير بوابة الدرعية,medium,Short form; context required
 هيئة تطوير منطقة عسير,government_entity,ar,هيئة تطوير منطقة عسير,strong,Bureau of Experts official nomenclature / government directory
 Aseer Development Authority,government_entity,en,هيئة تطوير منطقة عسير,strong,Bureau of Experts official nomenclature / government directory
-تطوير منطقة عسير,government_entity_alias,ar,هيئة تطوير منطقة عسير,medium,Short form; context required
 هيئة تطوير المنطقة الشرقية,government_entity,ar,هيئة تطوير المنطقة الشرقية,strong,Bureau of Experts official nomenclature / government directory
 Eastern Province Development Authority,government_entity,en,هيئة تطوير المنطقة الشرقية,strong,Bureau of Experts official nomenclature / government directory
-تطوير المنطقة الشرقية,government_entity_alias,ar,هيئة تطوير المنطقة الشرقية,medium,Short form; context required
 هيئة تطوير منطقة المدينة المنورة,government_entity,ar,هيئة تطوير منطقة المدينة المنورة,strong,Bureau of Experts official nomenclature / government directory
 Al Madinah Region Development Authority,government_entity,en,هيئة تطوير منطقة المدينة المنورة,strong,Bureau of Experts official nomenclature / government directory
-تطوير منطقة المدينة المنورة,government_entity_alias,ar,هيئة تطوير منطقة المدينة المنورة,medium,Short form; context required
 هيئة تطوير منطقة مكة المكرمة,government_entity,ar,هيئة تطوير منطقة مكة المكرمة,strong,Bureau of Experts official nomenclature / government directory
 Makkah Region Development Authority,government_entity,en,هيئة تطوير منطقة مكة المكرمة,strong,Bureau of Experts official nomenclature / government directory
-تطوير منطقة مكة المكرمة,government_entity_alias,ar,هيئة تطوير منطقة مكة المكرمة,medium,Short form; context required
 هيئة تطوير منطقة حائل,government_entity,ar,هيئة تطوير منطقة حائل,strong,Bureau of Experts official nomenclature / government directory
 Hail Region Development Authority,government_entity,en,هيئة تطوير منطقة حائل,strong,Bureau of Experts official nomenclature / government directory
-تطوير منطقة حائل,government_entity_alias,ar,هيئة تطوير منطقة حائل,medium,Short form; context required
 الهيئة السعودية للسياحة,government_entity,ar,الهيئة السعودية للسياحة,strong,Bureau of Experts official nomenclature / government directory
 Saudi Tourism Authority,government_entity,en,الهيئة السعودية للسياحة,strong,Bureau of Experts official nomenclature / government directory
-السعودية للسياحة,government_entity_alias,ar,الهيئة السعودية للسياحة,medium,Short form; context required
 الهيئة السعودية للفضاء,government_entity,ar,الهيئة السعودية للفضاء,strong,Bureau of Experts official nomenclature / government directory
 Saudi Space Commission,government_entity,en,الهيئة السعودية للفضاء,strong,Bureau of Experts official nomenclature / government directory
-السعودية للفضاء,government_entity_alias,ar,الهيئة السعودية للفضاء,medium,Short form; context required
 الهيئة السعودية للمواصفات والمقاييس والجودة,government_entity,ar,الهيئة السعودية للمواصفات والمقاييس والجودة,strong,Bureau of Experts official nomenclature / government directory
 "Saudi Standards, Metrology and Quality Organization",government_entity,en,الهيئة السعودية للمواصفات والمقاييس والجودة,strong,Bureau of Experts official nomenclature / government directory
-السعودية للمواصفات والمقاييس والجودة,government_entity_alias,ar,الهيئة السعودية للمواصفات والمقاييس والجودة,medium,Short form; context required
 الهيئة السعودية للمدن الصناعية ومناطق التقنية,government_entity,ar,الهيئة السعودية للمدن الصناعية ومناطق التقنية,strong,Bureau of Experts official nomenclature / government directory
 Saudi Authority for Industrial Cities and Technology Zones,government_entity,en,الهيئة السعودية للمدن الصناعية ومناطق التقنية,strong,Bureau of Experts official nomenclature / government directory
-السعودية للمدن الصناعية ومناطق التقنية,government_entity_alias,ar,الهيئة السعودية للمدن الصناعية ومناطق التقنية,medium,Short form; context required
 النيابة العامة,government_entity,ar,النيابة العامة,strong,Bureau of Experts official nomenclature / government directory
 Public Prosecution,government_entity,en,النيابة العامة,strong,Bureau of Experts official nomenclature / government directory
 رئاسة أمن الدولة,government_entity,ar,رئاسة أمن الدولة,strong,Bureau of Experts official nomenclature / government directory
@@ -918,58 +803,42 @@ General Intelligence Presidency,government_entity,en,رئاسة الاستخبا
 Royal Court,government_entity,en,الديوان الملكي,strong,Bureau of Experts official nomenclature / government directory
 مجلس الوزراء,government_entity,ar,مجلس الوزراء,strong,Bureau of Experts official nomenclature / government directory
 Council of Ministers,government_entity,en,مجلس الوزراء,strong,Bureau of Experts official nomenclature / government directory
-الوزراء,government_entity_alias,ar,مجلس الوزراء,medium,Short form; context required
 مجلس الشورى,government_entity,ar,مجلس الشورى,strong,Bureau of Experts official nomenclature / government directory
 Shura Council,government_entity,en,مجلس الشورى,strong,Bureau of Experts official nomenclature / government directory
-الشورى,government_entity_alias,ar,مجلس الشورى,medium,Short form; context required
 هيئة الخبراء بمجلس الوزراء,government_entity,ar,هيئة الخبراء بمجلس الوزراء,strong,Bureau of Experts official nomenclature / government directory
 Bureau of Experts at the Council of Ministers,government_entity,en,هيئة الخبراء بمجلس الوزراء,strong,Bureau of Experts official nomenclature / government directory
-الخبراء بمجلس الوزراء,government_entity_alias,ar,هيئة الخبراء بمجلس الوزراء,medium,Short form; context required
 الديوان العام للمحاسبة,government_entity,ar,الديوان العام للمحاسبة,strong,Bureau of Experts official nomenclature / government directory
 General Court of Audit,government_entity,en,الديوان العام للمحاسبة,strong,Bureau of Experts official nomenclature / government directory
 ديوان المظالم,government_entity,ar,ديوان المظالم,strong,Bureau of Experts official nomenclature / government directory
 Board of Grievances,government_entity,en,ديوان المظالم,strong,Bureau of Experts official nomenclature / government directory
 مجلس الضمان الصحي,government_entity,ar,مجلس الضمان الصحي,strong,Bureau of Experts official nomenclature / government directory
 Council of Health Insurance,government_entity,en,مجلس الضمان الصحي,strong,Bureau of Experts official nomenclature / government directory
-الضمان الصحي,government_entity_alias,ar,مجلس الضمان الصحي,medium,Short form; context required
 المجلس الصحي السعودي,government_entity,ar,المجلس الصحي السعودي,strong,Bureau of Experts official nomenclature / government directory
 Saudi Health Council,government_entity,en,المجلس الصحي السعودي,strong,Bureau of Experts official nomenclature / government directory
 مجلس شؤون الجامعات,government_entity,ar,مجلس شؤون الجامعات,strong,Bureau of Experts official nomenclature / government directory
 Council of Universities Affairs,government_entity,en,مجلس شؤون الجامعات,strong,Bureau of Experts official nomenclature / government directory
-شؤون الجامعات,government_entity_alias,ar,مجلس شؤون الجامعات,medium,Short form; context required
 مجلس الشؤون الاقتصادية والتنمية,government_entity,ar,مجلس الشؤون الاقتصادية والتنمية,strong,Bureau of Experts official nomenclature / government directory
 Council of Economic and Development Affairs,government_entity,en,مجلس الشؤون الاقتصادية والتنمية,strong,Bureau of Experts official nomenclature / government directory
-الشؤون الاقتصادية والتنمية,government_entity_alias,ar,مجلس الشؤون الاقتصادية والتنمية,medium,Short form; context required
 مجلس الشؤون السياسية والأمنية,government_entity,ar,مجلس الشؤون السياسية والأمنية,strong,Bureau of Experts official nomenclature / government directory
 Council of Political and Security Affairs,government_entity,en,مجلس الشؤون السياسية والأمنية,strong,Bureau of Experts official nomenclature / government directory
-الشؤون السياسية والأمنية,government_entity_alias,ar,مجلس الشؤون السياسية والأمنية,medium,Short form; context required
 هيئة كبار العلماء,government_entity,ar,هيئة كبار العلماء,strong,Bureau of Experts official nomenclature / government directory
 Council of Senior Scholars,government_entity,en,هيئة كبار العلماء,strong,Bureau of Experts official nomenclature / government directory
-كبار العلماء,government_entity_alias,ar,هيئة كبار العلماء,medium,Short form; context required
 صندوق الاستثمارات العامة,government_entity,ar,صندوق الاستثمارات العامة,strong,Bureau of Experts official nomenclature / government directory
 Public Investment Fund,government_entity,en,صندوق الاستثمارات العامة,strong,Bureau of Experts official nomenclature / government directory
-الاستثمارات العامة,government_entity_alias,ar,صندوق الاستثمارات العامة,medium,Short form; context required
 صندوق التنمية الوطني,government_entity,ar,صندوق التنمية الوطني,strong,Bureau of Experts official nomenclature / government directory
 National Development Fund,government_entity,en,صندوق التنمية الوطني,strong,Bureau of Experts official nomenclature / government directory
-التنمية الوطني,government_entity_alias,ar,صندوق التنمية الوطني,medium,Short form; context required
 صندوق التنمية العقارية,government_entity,ar,صندوق التنمية العقارية,strong,Bureau of Experts official nomenclature / government directory
 Real Estate Development Fund,government_entity,en,صندوق التنمية العقارية,strong,Bureau of Experts official nomenclature / government directory
-التنمية العقارية,government_entity_alias,ar,صندوق التنمية العقارية,medium,Short form; context required
 صندوق التنمية الصناعية السعودي,government_entity,ar,صندوق التنمية الصناعية السعودي,strong,Bureau of Experts official nomenclature / government directory
 Saudi Industrial Development Fund,government_entity,en,صندوق التنمية الصناعية السعودي,strong,Bureau of Experts official nomenclature / government directory
-التنمية الصناعية السعودي,government_entity_alias,ar,صندوق التنمية الصناعية السعودي,medium,Short form; context required
 صندوق التنمية الزراعية,government_entity,ar,صندوق التنمية الزراعية,strong,Bureau of Experts official nomenclature / government directory
 Agricultural Development Fund,government_entity,en,صندوق التنمية الزراعية,strong,Bureau of Experts official nomenclature / government directory
-التنمية الزراعية,government_entity_alias,ar,صندوق التنمية الزراعية,medium,Short form; context required
 صندوق التنمية السياحي,government_entity,ar,صندوق التنمية السياحي,strong,Bureau of Experts official nomenclature / government directory
 Tourism Development Fund,government_entity,en,صندوق التنمية السياحي,strong,Bureau of Experts official nomenclature / government directory
-التنمية السياحي,government_entity_alias,ar,صندوق التنمية السياحي,medium,Short form; context required
 صندوق التنمية الثقافي,government_entity,ar,صندوق التنمية الثقافي,strong,Bureau of Experts official nomenclature / government directory
 Cultural Development Fund,government_entity,en,صندوق التنمية الثقافي,strong,Bureau of Experts official nomenclature / government directory
-التنمية الثقافي,government_entity_alias,ar,صندوق التنمية الثقافي,medium,Short form; context required
 صندوق تنمية الموارد البشرية,government_entity,ar,صندوق تنمية الموارد البشرية,strong,Bureau of Experts official nomenclature / government directory
 Human Resources Development Fund,government_entity,en,صندوق تنمية الموارد البشرية,strong,Bureau of Experts official nomenclature / government directory
-تنمية الموارد البشرية,government_entity_alias,ar,صندوق تنمية الموارد البشرية,medium,Short form; context required
 HRDF,government_entity,en,هدف,strong,Bureau of Experts official nomenclature / government directory
 بنك التنمية الاجتماعية,government_entity,ar,بنك التنمية الاجتماعية,strong,Bureau of Experts official nomenclature / government directory
 Social Development Bank,government_entity,en,بنك التنمية الاجتماعية,strong,Bureau of Experts official nomenclature / government directory
@@ -981,23 +850,18 @@ Saudi Export-Import Bank,government_entity,en,بنك التصدير والاست
 Small and Medium Enterprise Bank,government_entity,en,بنك المنشآت الصغيرة والمتوسطة,strong,Bureau of Experts official nomenclature / government directory
 المؤسسة العامة للتأمينات الاجتماعية,government_entity,ar,المؤسسة العامة للتأمينات الاجتماعية,strong,Bureau of Experts official nomenclature / government directory
 General Organization for Social Insurance,government_entity,en,المؤسسة العامة للتأمينات الاجتماعية,strong,Bureau of Experts official nomenclature / government directory
-العامة للتأمينات الاجتماعية,government_entity_alias,ar,المؤسسة العامة للتأمينات الاجتماعية,medium,Short form; context required
 التأمينات الاجتماعية,government_entity,ar,التأمينات الاجتماعية,strong,Bureau of Experts official nomenclature / government directory
 GOSI,government_entity,en,التأمينات الاجتماعية,strong,Bureau of Experts official nomenclature / government directory
 المؤسسة العامة للتدريب التقني والمهني,government_entity,ar,المؤسسة العامة للتدريب التقني والمهني,strong,Bureau of Experts official nomenclature / government directory
 Technical and Vocational Training Corporation,government_entity,en,المؤسسة العامة للتدريب التقني والمهني,strong,Bureau of Experts official nomenclature / government directory
-العامة للتدريب التقني والمهني,government_entity_alias,ar,المؤسسة العامة للتدريب التقني والمهني,medium,Short form; context required
 المؤسسة العامة لتحلية المياه المالحة,government_entity,ar,المؤسسة العامة لتحلية المياه المالحة,strong,Bureau of Experts official nomenclature / government directory
 Saline Water Conversion Corporation,government_entity,en,المؤسسة العامة لتحلية المياه المالحة,strong,Bureau of Experts official nomenclature / government directory
-العامة لتحلية المياه المالحة,government_entity_alias,ar,المؤسسة العامة لتحلية المياه المالحة,medium,Short form; context required
 المؤسسة العامة للري,government_entity,ar,المؤسسة العامة للري,strong,Bureau of Experts official nomenclature / government directory
 Saudi Irrigation Organization,government_entity,en,المؤسسة العامة للري,strong,Bureau of Experts official nomenclature / government directory
-العامة للري,government_entity_alias,ar,المؤسسة العامة للري,medium,Short form; context required
 الخطوط السعودية,government_entity,ar,الخطوط السعودية,strong,Bureau of Experts official nomenclature / government directory
 Saudia,government_entity,en,الخطوط السعودية,strong,Bureau of Experts official nomenclature / government directory
 الهيئة السعودية للمدن الصناعية,government_entity,ar,الهيئة السعودية للمدن الصناعية,strong,Bureau of Experts official nomenclature / government directory
 MODON,government_entity,en,الهيئة السعودية للمدن الصناعية,strong,Bureau of Experts official nomenclature / government directory
-السعودية للمدن الصناعية,government_entity_alias,ar,الهيئة السعودية للمدن الصناعية,medium,Short form; context required
 مدن,government_entity,ar,مدن,strong,Bureau of Experts official nomenclature / government directory
 وكالة الأنباء السعودية,government_entity,ar,وكالة الأنباء السعودية,strong,Bureau of Experts official nomenclature / government directory
 Saudi Press Agency,government_entity,en,وكالة الأنباء السعودية,strong,Bureau of Experts official nomenclature / government directory
@@ -1005,31 +869,22 @@ Saudi Press Agency,government_entity,en,وكالة الأنباء السعودي
 SPA,government_entity,en,واس,strong,Bureau of Experts official nomenclature / government directory
 المركز الوطني للأرصاد,government_entity,ar,المركز الوطني للأرصاد,strong,Bureau of Experts official nomenclature / government directory
 National Center for Meteorology,government_entity,en,المركز الوطني للأرصاد,strong,Bureau of Experts official nomenclature / government directory
-الوطني للأرصاد,government_entity_alias,ar,المركز الوطني للأرصاد,medium,Short form; context required
 المركز الوطني لتنمية الحياة الفطرية,government_entity,ar,المركز الوطني لتنمية الحياة الفطرية,strong,Bureau of Experts official nomenclature / government directory
 National Center for Wildlife,government_entity,en,المركز الوطني لتنمية الحياة الفطرية,strong,Bureau of Experts official nomenclature / government directory
-الوطني لتنمية الحياة الفطرية,government_entity_alias,ar,المركز الوطني لتنمية الحياة الفطرية,medium,Short form; context required
 المركز الوطني للرقابة على الالتزام البيئي,government_entity,ar,المركز الوطني للرقابة على الالتزام البيئي,strong,Bureau of Experts official nomenclature / government directory
 National Center for Environmental Compliance,government_entity,en,المركز الوطني للرقابة على الالتزام البيئي,strong,Bureau of Experts official nomenclature / government directory
-الوطني للرقابة على الالتزام البيئي,government_entity_alias,ar,المركز الوطني للرقابة على الالتزام البيئي,medium,Short form; context required
 المركز الوطني للتنافسية,government_entity,ar,المركز الوطني للتنافسية,strong,Bureau of Experts official nomenclature / government directory
 National Competitiveness Center,government_entity,en,المركز الوطني للتنافسية,strong,Bureau of Experts official nomenclature / government directory
-الوطني للتنافسية,government_entity_alias,ar,المركز الوطني للتنافسية,medium,Short form; context required
 المركز الوطني لإدارة الدين,government_entity,ar,المركز الوطني لإدارة الدين,strong,Bureau of Experts official nomenclature / government directory
 National Debt Management Center,government_entity,en,المركز الوطني لإدارة الدين,strong,Bureau of Experts official nomenclature / government directory
-الوطني لإدارة الدين,government_entity_alias,ar,المركز الوطني لإدارة الدين,medium,Short form; context required
 المركز الوطني لتنمية القطاع غير الربحي,government_entity,ar,المركز الوطني لتنمية القطاع غير الربحي,strong,Bureau of Experts official nomenclature / government directory
 National Center for Non-Profit Sector,government_entity,en,المركز الوطني لتنمية القطاع غير الربحي,strong,Bureau of Experts official nomenclature / government directory
-الوطني لتنمية القطاع غير الربحي,government_entity_alias,ar,المركز الوطني لتنمية القطاع غير الربحي,medium,Short form; context required
 المركز الوطني للوثائق والمحفوظات,government_entity,ar,المركز الوطني للوثائق والمحفوظات,strong,Bureau of Experts official nomenclature / government directory
 National Center for Archives and Records,government_entity,en,المركز الوطني للوثائق والمحفوظات,strong,Bureau of Experts official nomenclature / government directory
-الوطني للوثائق والمحفوظات,government_entity_alias,ar,المركز الوطني للوثائق والمحفوظات,medium,Short form; context required
 المركز الوطني للفعاليات,government_entity,ar,المركز الوطني للفعاليات,strong,Bureau of Experts official nomenclature / government directory
 National Events Center,government_entity,en,المركز الوطني للفعاليات,strong,Bureau of Experts official nomenclature / government directory
-الوطني للفعاليات,government_entity_alias,ar,المركز الوطني للفعاليات,medium,Short form; context required
 المركز الوطني للنخيل والتمور,government_entity,ar,المركز الوطني للنخيل والتمور,strong,Bureau of Experts official nomenclature / government directory
 National Center for Palms and Dates,government_entity,en,المركز الوطني للنخيل والتمور,strong,Bureau of Experts official nomenclature / government directory
-الوطني للنخيل والتمور,government_entity_alias,ar,المركز الوطني للنخيل والتمور,medium,Short form; context required
 جامعة الملك سعود,government_entity,ar,جامعة الملك سعود,strong,Bureau of Experts official nomenclature / government directory
 King Saud University,government_entity,en,جامعة الملك سعود,strong,Bureau of Experts official nomenclature / government directory
 جامعة الملك عبدالعزيز,government_entity,ar,جامعة الملك عبدالعزيز,strong,Bureau of Experts official nomenclature / government directory
@@ -1355,7 +1210,6 @@ KFUPM,abbreviation,en,جامعة الملك فهد للبترول والمعاد
 مركز الملك عبدالله المالي,abbreviation,ar,مركز الملك عبدالله المالي,strong,Official/common abbreviation
 TASI,abbreviation,en,تاسي,medium,Official/common abbreviation; context required
 تاسي,abbreviation,ar,تاسي,strong,Official/common abbreviation
-Tadawul,abbreviation,en,تداول,medium,Official/common abbreviation; context required
 مشروع السعودية,saudi_context_phrase,ar,السعودية,medium,Generated context phrase; use conjunction with entity match
 project Saudi Arabia,saudi_context_phrase,en,السعودية,medium,Generated context phrase; use conjunction with entity match
 استثمار السعودية,saudi_context_phrase,ar,السعودية,medium,Generated context phrase; use conjunction with entity match
