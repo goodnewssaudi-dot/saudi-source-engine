@@ -27,6 +27,12 @@ async function persistResult(runId: string, item: any) {
     connector: "benchmark-v2-persist-each", feed: item,
     checked_at: item.checkedAt, note: item.note
   };
+  const archive = await cloudRequest("source_benchmark_evidence?on_conflict=scan_run_id,source_id", {
+    method: "POST",
+    headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+    body: JSON.stringify(row)
+  });
+  await cloudJson<unknown>(archive);
   const saved = await cloudRequest("source_scan_results?on_conflict=scan_run_id,source_id", {
     method: "POST",
     headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
@@ -73,7 +79,7 @@ export async function POST(req: Request) {
         };
       }
       await persistResult(runId, item);
-      const check = await cloudRequest("source_scan_results?select=source_id,status&scan_run_id=eq." + encodeURIComponent(runId));
+      const check = await cloudRequest("source_benchmark_evidence?select=source_id,status&scan_run_id=eq." + encodeURIComponent(runId));
       const savedRows = await cloudJson<Array<{source_id:string;status:string}>>(check);
       return NextResponse.json({
         checked: 1, accepted: item.accepted ? 1 : 0,
@@ -96,7 +102,7 @@ export async function POST(req: Request) {
           status: complete ? "completed" : "partial",
           checked_count: checked, verified_count: accepted, unresolved_count: checked - accepted,
           completed_at: complete ? new Date().toISOString() : null,
-          metadata: { kind: "source-benchmark-v2", completed: complete, evidenceRows: checked, persistedBeforeFinish: true }
+          metadata: { kind: "source-benchmark-v3", completed: complete, evidenceRows: checked, persistedBeforeFinish: true, archiveTable: "source_benchmark_evidence" }
         })
       });
       await cloudJson<unknown>(saved);
