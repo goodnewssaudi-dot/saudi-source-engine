@@ -1,5 +1,5 @@
 import {NextResponse} from "next/server";
-import {timingSafeEqual} from "node:crypto";
+
 import {cloudRequest,cloudJson} from "@/lib/cloud";
 import {classifySaudiRelevance} from "@/lib/saudi-relevance";
 
@@ -249,17 +249,4 @@ export async function POST(req:Request){
  }catch(error){
   return NextResponse.json({error:"تعذر حفظ نتائج الفحص السحابي",detail:String(error)},{status:503});
  }
-}
-
-export async function GET(req:Request){
- const url=new URL(req.url);
- const expected=process.env.SOURCE_BENCHMARK_TOKEN_ROTATED||"";
- const supplied=url.searchParams.get("key")||"";
- if(!expected||!supplied||expected.length!==supplied.length||!timingSafeEqual(Buffer.from(expected),Buffer.from(supplied))){
-  return NextResponse.json({error:"غير مصرح"},{status:401});
- }
- const ids=(url.searchParams.get("ids")||"").split(",").filter(x=>/^src-\d{3}$/.test(x)).slice(0,6);
- const runId=url.searchParams.get("runId")||"";
- if(!ids.length||!/^[0-9a-f-]{36}$/i.test(runId))return NextResponse.json({error:"طلب اختبار غير صالح"},{status:400});
- return POST(new Request(url.origin+url.pathname,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({ids,runId})}));
 }
