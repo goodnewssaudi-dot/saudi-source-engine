@@ -11,8 +11,14 @@ function safePath(value:string){
 }
 function encodedPath(path:string){return path.split("/").map(encodeURIComponent).join("/");}
 function storageError(message:string,status=400){return NextResponse.json({error:message},{status});}
+function storageAdminAllowed(req:Request){
+ const expected=process.env.SUPABASE_INTERNAL_API_KEY;
+ return Boolean(expected&&req.headers.get("x-sse-admin-key")===expected);
+}
+function unauthorized(){return NextResponse.json({error:"Storage administration is not authorized."},{status:401});}
 
 export async function GET(req:Request){
+ if(!storageAdminAllowed(req))return unauthorized();
  try{
   const url=new URL(req.url);const bucket=url.searchParams.get("bucket")||"site-assets";
   if(!allowedBuckets.has(bucket))return storageError("Unknown storage bucket.");
@@ -33,6 +39,7 @@ export async function GET(req:Request){
 }
 
 export async function POST(req:Request){
+ if(!storageAdminAllowed(req))return unauthorized();
  try{
   const form=await req.formData();const file=form.get("file");const bucket=String(form.get("bucket")||"site-assets");const path=safePath(String(form.get("path")||""));
   if(!allowedBuckets.has(bucket))return storageError("Unknown storage bucket.");
@@ -47,6 +54,7 @@ export async function POST(req:Request){
 }
 
 export async function DELETE(req:Request){
+ if(!storageAdminAllowed(req))return unauthorized();
  try{
   const body=await req.json();const bucket=String(body.bucket||"site-assets");const path=safePath(String(body.path||""));
   if(!allowedBuckets.has(bucket))return storageError("Unknown storage bucket.");
