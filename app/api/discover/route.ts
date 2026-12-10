@@ -218,7 +218,7 @@ const readCommand=(source:Source)=>readConfiguredSource(source);
 export async function POST(req:Request){
  try{
   const body=await req.json();
-  const ids=Array.isArray(body.ids)?body.ids.slice(0,6).filter((id:any)=>typeof id==="string"&&/^src-\\d{3}$/.test(id)):[];
+  const ids=Array.isArray(body.ids)?body.ids.slice(0,6).filter((id:any)=>typeof id==="string"&&/^src-\d{3}$/.test(id)):[];
   const runId=typeof body.runId==="string"&&/^[0-9a-f-]{36}$/i.test(body.runId)?body.runId:null;
   if(!ids.length||!runId)return NextResponse.json({error:"لا يوجد أمر فحص معرّف لهذا المصدر."},{status:400});
   const query=new URLSearchParams({select:"id,name,website,metadata",id:"in.("+ids.join(",")+")"});
