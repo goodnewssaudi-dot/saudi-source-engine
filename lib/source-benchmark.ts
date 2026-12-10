@@ -167,7 +167,7 @@ async function homepage(source: Source, useConfiguredEndpoint = false): Promise<
   return get(endpoint, source.website);
 }
 function result(items: Article[], attempts: number, error?: string, config?: { endpoint: string; format: string }): MethodResult {
-  const clean = uniqueArticles(items).slice(0, 8);
+  const clean = uniqueArticles(items).slice(0, 300);
   return { ok: clean.length > 0, count: clean.length, samples: clean.slice(0, 5), attempts, ...(config ? { config } : {}), ...(clean.length ? {} : { error: error || "لم تُستخرج أخبار صالحة" }) };
 }
 async function testRss(source: Source): Promise<MethodResult> {
