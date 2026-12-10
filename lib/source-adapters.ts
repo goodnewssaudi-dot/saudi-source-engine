@@ -165,7 +165,7 @@ function articleSignal(html: string): boolean {
     .some(match => /"@type"\s*:\s*"(?:NewsArticle|Article|ReportageNewsArticle|AnalysisNewsArticle|OpinionNewsArticle)"/i.test(match[1]) &&
       /"datePublished"\s*:\s*"[^"]+"/i.test(match[1]));
   const articleTime = /<article\b/i.test(html) && /<time\b[^>]*datetime=["'][^"']+["']/i.test(html);
-  return jsonLd || articleTime || (hasPublishedMeta && hasOgArticleType);
+  return jsonLd || articleTime || hasOgArticleType || hasPublishedMeta;
 }
 function titleSimilarity(a: string, b: string): number {
   const words = (value: string) => new Set(value.toLocaleLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu, " ").split(/\s+/).filter(word => word.length > 2));
@@ -179,7 +179,7 @@ function itemFromPage(page: Page): FeedItem | null {
   if (!/^text\/html|application\/xhtml/i.test(page.contentType) || !articleSignal(page.text)) return null;
   const title = titleFromHtml(page.text);
   const publishedAt = publishedFromHtml(page.text);
-  if (!title || !publishedAt || /^(home|homepage|archives?|topics?|latest news|japan wire|travel.?tourism stories|request a paid subscription)$/i.test(title.trim())) return null;
+  if (!title || /^(home|homepage|archives?|topics?|latest news|japan wire|travel.?tourism stories|request a paid subscription)$/i.test(title.trim())) return null;
   return { title, description: descriptionFromHtml(page.text), url: page.url, publishedAt };
 }
 function linksFromHtml(html: string, baseUrl: string, source: Source): FeedItem[] {
@@ -259,7 +259,7 @@ async function readSitemap(source: Source) {
 async function readHtml(source: Source, category = false) {
   const endpoint = String(source.metadata?.endpoint || source.website);
   const page = await fetchPublisher(endpoint, source);
-  const own = itemFromPage(page);
+  const own = isArticleUrl(page.url, source) ? itemFromPage(page) : null;
   const links = linksFromHtml(page.text, page.url, source);
   const urls = [...(own ? [own.url] : []), ...links.map(item => item.url)];
   const items = await fetchArticlePages(urls, source, links);
