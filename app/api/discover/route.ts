@@ -179,14 +179,22 @@ async function readConfiguredSource(source:Source){
  }
  if(method==="Sitemap XML"){
   const first=await getSourcePage(endpoint,origin);
-  let locs=[...first.text.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/gi)].map(m=>decode(m[1])).map(x=>safe(x,origin)).filter((x):x is string=>Boolean(x));
+  const readEntries=(xml:string)=>[...xml.matchAll(/<url\\b[^>]*>([\\s\\S]*?)<\\/url>/gi)].map(m=>{
+   const loc=m[1].match(/<loc>\\s*([\\s\\S]*?)\\s*<\\/loc>/i)?.[1]||"";
+   const modified=m[1].match(/<(?:lastmod|news:publication_date)>\\s*([\\s\\S]*?)\\s*<\\/(?:lastmod|news:publication_date)>/i)?.[1]||"";
+   return {url:safe(decode(loc),origin),modified:Date.parse(decode(modified))||0};
+  }).filter((x):x is {url:string;modified:number}=>Boolean(x.url));
+  let entries=readEntries(first.text);
   if(/<sitemapindex/i.test(first.text)){
-   const nested=await Promise.all(locs.slice(0,5).map(async url=>{try{const page=await getSourcePage(url,origin);return [...page.text.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/gi)].map(m=>decode(m[1])).map(x=>safe(x,origin)).filter((x):x is string=>Boolean(x));}catch{return [];}}));
-   locs=nested.flat();
+   const nestedUrls=[...first.text.matchAll(/<loc>\\s*([\\s\\S]*?)\\s*<\\/loc>/gi)].map(m=>safe(decode(m[1]),origin)).filter((x):x is string=>Boolean(x));
+   const nested=await Promise.all(nestedUrls.slice(0,8).map(async url=>{try{return readEntries((await getSourcePage(url,origin)).text)}catch{return [];}}));
+   entries=nested.flat();
   }
-  const urls=[...new Set(locs)].filter(isArticleUrl).slice(0,16);
-  const pages=await Promise.all(urls.slice(0,10).map(async url=>{try{return await getSourcePage(url,origin)}catch{return null}}));
-  const items=pages.filter((x):x is NonNullable<typeof x>=>Boolean(x)).filter(x=>articleSignal(x.text)).map(x=>({title:htmlTitle(x.text),description:"",url:x.url,publishedAt:htmlPublished(x.text)})).filter(x=>x.title);
+  const urls=[...new Map(entries.filter(x=>isArticleUrl(x.url)).map(x=>[x.url,x])).values()]
+   .sort((a,b)=>b.modified-a.modified||b.url.localeCompare(a.url)).slice(0,12).map(x=>x.url);
+  const pages=await Promise.all(urls.slice(0,8).map(async url=>{try{return await getSourcePage(url,origin)}catch{return null}}));
+  const items=pages.filter((x):x is NonNullable<typeof x>=>Boolean(x)).filter(x=>articleSignal(x.text)).map(x=>({title:htmlTitle(x.text),description:"",url:x.url,publishedAt:htmlPublished(x.text)})).filter(x=>x.title)
+   .sort((a,b)=>Date.parse(b.publishedAt||"")-Date.parse(a.publishedAt||""));
   if(items.length<2)throw new Error("خريطة الموقع لم تُنتج رابطين لمقالين صالحين");
   return {url:first.url,httpStatus:200,contentType:first.contentType,format:"xml",responseChars:first.text.length,responseTruncated:false,items:items.slice(0,8)};
  }
