@@ -63,7 +63,7 @@ export default function BenchmarkPage() {
     <p style={{ color: "#aaa", lineHeight: 1.8 }}>تدقيق مستقل لـ299 مصدرًا عبر RSS/Atom وJSON/API وSitemap XML وHTML وصفحات الأقسام والأرشيف. لا يغيّر مصادر الإنتاج أو الأخبار أو حالة الرصد اليومية.</p>
     <label style={{ display: "block", margin: "24px 0 8px" }}>رمز تشغيل الاختبار</label>
     <input value={token} onChange={e => setToken(e.target.value)} type="password" autoComplete="off" placeholder="أدخل رمز التشغيل" disabled={running} style={{ width: "100%", boxSizing: "border-box", padding: 13, borderRadius: 9, border: "1px solid #555", background: "#171717", color: "#fff" }} />
-    <button onClick={start} disabled={running || token.length < 20} style={{ width: "100%", marginTop: 12, padding: 15, border: 0, borderRadius: 9, background: running ? "#555" : "#c9a65c", color: "#111", fontWeight: 700, fontSize: 16 }}>
+    <button onClick={() => start()} disabled={running || token.length < 20} style={{ width: "100%", marginTop: 12, padding: 15, border: 0, borderRadius: 9, background: running ? "#555" : "#c9a65c", color: "#111", fontWeight: 700, fontSize: 16 }}>
       {running ? "جارٍ اختبار المصادر…" : done ? "إعادة الاختبار الكامل" : "بدء الاختبار الشامل — 299 مصدرًا"}
     </button>
     {(running || checked > 0) && <section style={{ marginTop: 24, padding: 18, border: "1px solid #333", borderRadius: 12 }}>
