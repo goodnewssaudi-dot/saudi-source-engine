@@ -192,7 +192,7 @@ async function testSitemap(source: Source): Promise<MethodResult> {
     locations.push(...[...r.text.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/gi)].map(m => decode(m[1])).map(x => safeUrl(x, origin)).filter((x): x is string => Boolean(x)));
   }
   const unique = [...new Set(locations)];
-  const articleUrls = unique.filter(x => isArticlePath(x.url)).slice(0, 4);
+  const articleUrls = unique.filter(isArticlePath).slice(0, 4);
   const pages = await Promise.all(articleUrls.slice(0, 2).map(url => get(url, origin)));
   const articles = pages.filter(x => x.ok).map(x => ({ title: titleFromHtml(x.text), url: x.url, publishedAt: publishedFromHtml(x.text) })).filter(x => x.title.length > 5);
   return result(articles, 2 + responses.length + pages.length, unique.length ? "لم يمكن التحقق من صفحات مقالات داخل خريطة الموقع" : "لم تُعثر على Sitemap صالح");
@@ -200,7 +200,7 @@ async function testSitemap(source: Source): Promise<MethodResult> {
 async function testHtml(source: Source): Promise<MethodResult> {
   const home = await homepage(source);
   if (!home.ok) return result([], 1, home.error || "تعذر فتح الصفحة الرئيسية");
-  const links = linksFromHtml(home.text, home.url).filter(isArticlePath).slice(0, 4);
+  const links = linksFromHtml(home.text, home.url).filter(x => isArticlePath(x.url)).slice(0, 4);
   const pages = await Promise.all(links.slice(0, 3).map(x => get(x.url, source.website)));
   const articles = pages.filter(x => x.ok).map(x => ({ title: titleFromHtml(x.text) || links.find(l => l.url === x.url)?.title || "", url: x.url, publishedAt: publishedFromHtml(x.text) })).filter(x => x.title.length > 5);
   return result(articles, 1 + pages.length, "لم يمكن استخراج صفحات مقالات فعلية من HTML");
@@ -213,7 +213,7 @@ async function testCategory(source: Source): Promise<MethodResult> {
   const common = ["/news", "/latest", "/world", "/business", "/category/news", "/section/news"].map(x => new URL(x, origin).toString());
   const categoryUrls = [...new Set([...found, ...common].map(x => safeUrl(x, origin)).filter((x): x is string => Boolean(x)))].slice(0, 4);
   const pages = await Promise.all(categoryUrls.map(url => get(url, origin)));
-  const articleLinks = uniqueArticles(pages.filter(x => x.ok).flatMap(x => linksFromHtml(x.text, origin))).filter(isArticlePath).slice(0, 4);
+  const articleLinks = uniqueArticles(pages.filter(x => x.ok).flatMap(x => linksFromHtml(x.text, origin))).filter(x => isArticlePath(x.url)).slice(0, 4);
   const articlePages = await Promise.all(articleLinks.slice(0, 2).map(x => get(x.url, origin)));
   const articles = articlePages.filter(x => x.ok).map(x => ({ title: titleFromHtml(x.text) || articleLinks.find(l => l.url === x.url)?.title || "", url: x.url, publishedAt: publishedFromHtml(x.text) })).filter(x => x.title.length > 5);
   return result(articles, 1 + pages.length + articlePages.length, "لم تُستخرج مقالات من صفحات الأقسام أو الأرشيف");
