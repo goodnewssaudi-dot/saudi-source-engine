@@ -54,7 +54,9 @@ export default function Home(){
    setRefreshing(false);
   }
  };
- const classifiedHeadlines=useMemo(()=>Object.values(results).flatMap(source=>(source.feed?.items||[]).map(item=>({...item,sourceName:source.name,relevance:classifySaudiRelevance(item.title,item.description||"")}))).sort((a,b)=>{const da=a.publishedAt?Date.parse(a.publishedAt):0;const db=b.publishedAt?Date.parse(b.publishedAt):0;return db-da}),[results]);\n const headlines=useMemo(()=>classifiedHeadlines.filter(item=>item.relevance.status==="include"),[classifiedHeadlines]);\n const reviewHeadlines=useMemo(()=>classifiedHeadlines.filter(item=>item.relevance.status==="review"),[classifiedHeadlines]);
+ const classifiedHeadlines=useMemo(()=>Object.values(results).flatMap(source=>(source.feed?.items||[]).map(item=>({...item,sourceName:source.name,relevance:classifySaudiRelevance(item.title,item.description||"")}))).sort((a,b)=>{const da=a.publishedAt?Date.parse(a.publishedAt):0;const db=b.publishedAt?Date.parse(b.publishedAt):0;return db-da}),[results]);
+ const headlines=useMemo(()=>classifiedHeadlines.filter(item=>item.relevance.status==="include"),[classifiedHeadlines]);
+ const reviewHeadlines=useMemo(()=>classifiedHeadlines.filter(item=>item.relevance.status==="review"),[classifiedHeadlines]);
  async function scan(){
   if(busy)return;
   setBusy(true);setProgress(0);setMessage("جارٍ تنفيذ أمر قراءة RSS للشرق الأوسط");
