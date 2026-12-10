@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type Source = { id: string; name: string };
 type Row = { id: string; name: string; accepted: boolean; bestMethod: string; qualityPercent: number; uniqueArticles: number; methods: { method: string; ok: boolean; count: number; error?: string }[] };
@@ -18,11 +18,19 @@ export default function BenchmarkPage() {
     passed: rows.filter(x => x.accepted).length,
     failed: rows.filter(x => !x.accepted).length
   }), [rows]);
-  async function start() {
-    if (running || token.length < 20) return;
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (hash.startsWith("#key=")) {
+      const accessKey = decodeURIComponent(hash.slice(5));
+      window.history.replaceState(null, "", window.location.pathname);
+      if (accessKey.length >= 20) void start(accessKey);
+    }
+  }, []);
+  async function start(accessKey = token) {
+    if (running || accessKey.length < 20) return;
     setRunning(true); setError(""); setRows([]); setChecked(0); setAccepted(0); setProgress(0); setDone(false);
     try {
-      const headers = { "content-type": "application/json", "x-benchmark-token": token };
+      const headers = { "content-type": "application/json", "x-benchmark-token": accessKey };
       const startResponse = await fetch("/api/benchmark", { method: "POST", headers, body: JSON.stringify({ action: "start" }) });
       const startData = await startResponse.json();
       if (!startResponse.ok) throw new Error(startData.error || "تعذر بدء الاختبار");
