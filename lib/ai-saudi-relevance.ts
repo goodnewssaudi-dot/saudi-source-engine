@@ -45,9 +45,12 @@ export async function classifySaudiNews(items:NewsItem[]):Promise<{items:SaudiRe
  if(!apiKey)return {items:fallback(items),mode:"rules_fallback",note:"OPENAI_API_KEY غير مضبوط؛ استُخدم الفلتر المحلي مؤقتًا."};
  const model=process.env.OPENAI_MODEL||"gpt-4.1-mini";
  try{
+  const batches:NewsItem[][]=[];
+  for(let offset=0;offset<items.length;offset+=40)batches.push(items.slice(offset,offset+40));
   const decisions:SaudiRelevance[]=[];
-  for(let offset=0;offset<items.length;offset+=40){
-   decisions.push(...await classifyBatch(items.slice(offset,offset+40),apiKey,model));
+  for(let offset=0;offset<batches.length;offset+=3){
+   const group=await Promise.all(batches.slice(offset,offset+3).map(batch=>classifyBatch(batch,apiKey,model)));
+   decisions.push(...group.flat());
   }
   return {items:decisions,mode:"ai",note:null};
  }catch(error){
