@@ -1,6 +1,6 @@
 type Source = { id: string; name: string; website: string; domain: string; metadata?: Record<string, unknown> };
 type Article = { title: string; url: string; publishedAt: string | null };
-type MethodResult = { ok: boolean; count: number; samples: Article[]; attempts: number; error?: string };
+type MethodResult = { ok: boolean; count: number; samples: Article[]; attempts: number; config?: { endpoint: string; format: string }; error?: string };
 type FetchResult = { ok: boolean; status: number; url: string; text: string; contentType: string; error?: string };
 
 const UA = "SaudiSourceEngine-Benchmark/1.0 (+https://saudi-source-engine.vercel.app)";
@@ -123,8 +123,40 @@ function parseFeed(text: string, feedUrl: string): Article[] {
 function isArticlePath(url: string): boolean {
   try {
     const p = new URL(url).pathname.toLowerCase();
-    return p.split("/").filter(Boolean).length >= 2 && !/\.(jpg|jpeg|png|gif|webp|pdf|xml|css|js)$/i.test(p);
+    if (p.split("/").filter(Boolean).length < 2 || /\.(jpg|jpeg|png|gif|webp|pdf|xml|css|js)$/i.test(p)) return false;
+    if (/\/(category|categories|tag|tags|author|authors|topic|topics|collection|collections|hot-topics|section|sections|archive|archives|subscribe|subscription|search|about|contact|privacy|terms)(\/|$)/i.test(p)) return false;
+    if (/\/news\/search(\/|$)/i.test(p)) return false;
+    return true;
   } catch { return false; }
+}
+function articleSignal(html: string): boolean {
+  const metas = [...html.matchAll(/<meta\\b[^>]*>/gi)].map(m => m[0]);
+  const metaArticle = metas.some(m => {
+    const key = (attr(m, "property") || attr(m, "name") || attr(m, "itemprop")).toLowerCase();
+    const value = attr(m, "content").toLowerCase();
+    return (key === "og:type" && /article|news/.test(value)) ||
+      key === "article:published_time" || key === "datepublished" || key === "datepublished";
+  });
+  const jsonLd = [...html.matchAll(/<script[^>]*type=["']application\\/ld\\+json["'][^>]*>([\\s\\S]*?)<\\/script>/gi)]
+    .some(m => /"@type"\\s*:\\s*"(?:NewsArticle|Article|ReportageNewsArticle|AnalysisNewsArticle|OpinionNewsArticle)"/i.test(m[1]) &&
+      /"datePublished"\\s*:/i.test(m[1]));
+  const articleTime = /<article\\b/i.test(html) && /<time\\b[^>]*datetime=/i.test(html);
+  const publishedMeta = metas.some(m => /article:published_time|datepublished|datepublished/i.test((attr(m, "property") || attr(m, "name") || attr(m, "itemprop")).toLowerCase()));
+  return metaArticle || jsonLd || articleTime || publishedMeta;
+}
+function titleSimilarity(a: string, b: string): number {
+  const words = (s: string) => new Set(s.toLocaleLowerCase().normalize("NFKC").replace(/[^\\p{L}\\p{N}]+/gu, " ").split(/\\s+/).filter(x => x.length > 2));
+  const left = words(a), right = words(b);
+  if (!left.size || !right.size) return 0;
+  let common = 0;
+  for (const word of left) if (right.has(word)) common++;
+  return common / Math.min(left.size, right.size);
+}
+function articleFromPage(page: FetchResult, fallbackTitle = ""): Article | null {
+  if (!page.ok || !/^text\\/html|application\\/xhtml/i.test(page.contentType) || !isArticlePath(page.url) || !articleSignal(page.text)) return null;
+  const title = titleFromHtml(page.text);
+  if (!title || titleSimilarity(title, fallbackTitle) < 0.35) return null;
+  return { title: fallbackTitle || title, url: page.url, publishedAt: publishedFromHtml(page.text) };
 }
 function isCategoryLink(item: Article): boolean {
   return /(news|latest|world|business|econom|politic|saudi|middle-east|الاخبار|الأخبار|اقتصاد|سياس|السعودي|عاجل|section|category)/i.test(item.url + " " + item.title);
@@ -132,9 +164,9 @@ function isCategoryLink(item: Article): boolean {
 async function homepage(source: Source): Promise<FetchResult> {
   return get(source.website, source.website);
 }
-function result(items: Article[], attempts: number, error?: string): MethodResult {
+function result(items: Article[], attempts: number, error?: string, config?: { endpoint: string; format: string }): MethodResult {
   const clean = uniqueArticles(items).slice(0, 8);
-  return { ok: clean.length > 0, count: clean.length, samples: clean.slice(0, 5), attempts, ...(clean.length ? {} : { error: error || "لم تُستخرج أخبار صالحة" }) };
+  return { ok: clean.length > 0, count: clean.length, samples: clean.slice(0, 5), attempts, ...(config ? { config } : {}), ...(clean.length ? {} : { error: error || "لم تُستخرج أخبار صالحة" }) };
 }
 async function testRss(source: Source): Promise<MethodResult> {
   const home = await homepage(source);
@@ -151,8 +183,10 @@ async function testRss(source: Source): Promise<MethodResult> {
   candidates.push("/feed", "/rss", "/rss.xml", "/feed.xml", "/atom.xml", "/news/rss");
   const urls = [...new Set(candidates.map(x => safeUrl(x, origin)).filter((x): x is string => Boolean(x)))].slice(0, 5);
   const responses = await Promise.all(urls.map(url => get(url, origin)));
-  const articles = responses.flatMap(r => r.ok ? parseFeed(r.text, r.url) : []);
-  return result(articles, 1 + responses.length, "لم تُعثر على RSS/Atom صالح");
+  const parsed = responses.map(r => ({ response: r, items: r.ok ? parseFeed(r.text, r.url).filter(x => isArticlePath(x.url)) : [] })).sort((a, b) => b.items.length - a.items.length);
+  const best = parsed[0];
+  const format = best?.response.contentType.toLowerCase().includes("json") ? "json" : "xml";
+  return result(best?.items || [], 1 + responses.length, "لم تُعثر على RSS/Atom صالح", best?.items.length ? { endpoint: best.response.url, format } : undefined);
 }
 async function testJsonApi(source: Source): Promise<MethodResult> {
   const origin = new URL(source.website).origin;
@@ -162,21 +196,25 @@ async function testJsonApi(source: Source): Promise<MethodResult> {
     "/feed.json"
   ].map(x => new URL(x, origin).toString());
   const responses = await Promise.all(candidates.map(url => get(url, origin)));
-  const articles: Article[] = [];
+  let bestArticles: Article[] = [];
+  let bestEndpoint = "";
   for (const r of responses) {
     if (!r.ok) continue;
+    const found: Article[] = [];
     try {
       const data = JSON.parse(r.text);
       if (Array.isArray(data)) {
-        for (const x of data) articles.push({ title: decode(typeof x.title === "string" ? x.title : x.title?.rendered || ""), url: safeUrl(x.link || x.url || "", origin) || "", publishedAt: x.date || x.date_gmt || null });
+        for (const x of data) found.push({ title: decode(typeof x.title === "string" ? x.title : x.title?.rendered || ""), url: safeUrl(x.link || x.url || "", origin) || "", publishedAt: x.date || x.date_gmt || null });
       } else if (Array.isArray(data.items)) {
-        articles.push(...parseFeed(r.text, r.url));
+        found.push(...parseFeed(r.text, r.url));
       } else if (Array.isArray(data.data)) {
-        for (const x of data.data) articles.push({ title: decode(x.attributes?.title || x.title || ""), url: safeUrl(x.attributes?.path?.alias || x.attributes?.url || x.url || "", origin) || "", publishedAt: x.attributes?.created || null });
+        for (const x of data.data) found.push({ title: decode(x.attributes?.title || x.title || ""), url: safeUrl(x.attributes?.path?.alias || x.attributes?.url || x.url || "", origin) || "", publishedAt: x.attributes?.created || null });
       }
     } catch { /* not a JSON API response */ }
+    const clean = uniqueArticles(found).filter(x => isArticlePath(x.url));
+    if (clean.length > bestArticles.length) { bestArticles = clean; bestEndpoint = r.url; }
   }
-  return result(articles, candidates.length, "لم تُعثر على واجهة JSON/API عامة قابلة للاستخراج");
+  return result(bestArticles, candidates.length, "لم تُعثر على واجهة JSON/API عامة قابلة للاستخراج", bestArticles.length ? { endpoint: bestEndpoint, format: "json" } : undefined);
 }
 async function testSitemap(source: Source): Promise<MethodResult> {
   const origin = new URL(source.website).origin;
@@ -192,18 +230,19 @@ async function testSitemap(source: Source): Promise<MethodResult> {
     locations.push(...[...r.text.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/gi)].map(m => decode(m[1])).map(x => safeUrl(x, origin)).filter((x): x is string => Boolean(x)));
   }
   const unique = [...new Set(locations)];
-  const articleUrls = unique.filter(isArticlePath).slice(0, 4);
-  const pages = await Promise.all(articleUrls.slice(0, 2).map(url => get(url, origin)));
-  const articles = pages.filter(x => x.ok).map(x => ({ title: titleFromHtml(x.text), url: x.url, publishedAt: publishedFromHtml(x.text) })).filter(x => x.title.length > 5);
-  return result(articles, 2 + responses.length + pages.length, unique.length ? "لم يمكن التحقق من صفحات مقالات داخل خريطة الموقع" : "لم تُعثر على Sitemap صالح");
+  const articleUrls = unique.filter(isArticlePath).slice(0, 8);
+  const pages = await Promise.all(articleUrls.slice(0, 5).map(url => get(url, origin)));
+  const articles = pages.map((page, i) => articleFromPage(page, articleUrls[i] || "")).filter((x): x is Article => Boolean(x));
+  const chosenSitemap = responses.find(r => r.ok && /<urlset|<sitemapindex/i.test(r.text));
+  return result(articles, 2 + responses.length + pages.length, unique.length ? "لم يمكن التحقق من صفحات مقالات داخل خريطة الموقع" : "لم تُعثر على Sitemap صالح", articles.length && chosenSitemap ? { endpoint: chosenSitemap.url, format: "xml" } : undefined);
 }
 async function testHtml(source: Source): Promise<MethodResult> {
   const home = await homepage(source);
   if (!home.ok) return result([], 1, home.error || "تعذر فتح الصفحة الرئيسية");
-  const links = linksFromHtml(home.text, home.url).filter(x => isArticlePath(x.url)).slice(0, 4);
-  const pages = await Promise.all(links.slice(0, 3).map(x => get(x.url, source.website)));
-  const articles = pages.filter(x => x.ok).map(x => ({ title: titleFromHtml(x.text) || links.find(l => l.url === x.url)?.title || "", url: x.url, publishedAt: publishedFromHtml(x.text) })).filter(x => x.title.length > 5);
-  return result(articles, 1 + pages.length, "لم يمكن استخراج صفحات مقالات فعلية من HTML");
+  const links = linksFromHtml(home.text, home.url).filter(x => isArticlePath(x.url)).slice(0, 8);
+  const pages = await Promise.all(links.slice(0, 5).map(x => get(x.url, source.website)));
+  const articles = pages.map((page, i) => articleFromPage(page, links[i]?.title || "")).filter((x): x is Article => Boolean(x));
+  return result(articles, 1 + pages.length, "لم يمكن استخراج صفحات مقالات فعلية من HTML", articles.length ? { endpoint: home.url, format: "html" } : undefined);
 }
 async function testCategory(source: Source): Promise<MethodResult> {
   const home = await homepage(source);
@@ -213,21 +252,21 @@ async function testCategory(source: Source): Promise<MethodResult> {
   const common = ["/news", "/latest", "/world", "/business", "/category/news", "/section/news"].map(x => new URL(x, origin).toString());
   const categoryUrls = [...new Set([...found, ...common].map(x => safeUrl(x, origin)).filter((x): x is string => Boolean(x)))].slice(0, 4);
   const pages = await Promise.all(categoryUrls.map(url => get(url, origin)));
-  const articleLinks = uniqueArticles(pages.filter(x => x.ok).flatMap(x => linksFromHtml(x.text, origin))).filter(x => isArticlePath(x.url)).slice(0, 4);
-  const articlePages = await Promise.all(articleLinks.slice(0, 2).map(x => get(x.url, origin)));
-  const articles = articlePages.filter(x => x.ok).map(x => ({ title: titleFromHtml(x.text) || articleLinks.find(l => l.url === x.url)?.title || "", url: x.url, publishedAt: publishedFromHtml(x.text) })).filter(x => x.title.length > 5);
-  return result(articles, 1 + pages.length + articlePages.length, "لم تُستخرج مقالات من صفحات الأقسام أو الأرشيف");
+  const articleLinks = uniqueArticles(pages.filter(x => x.ok).flatMap(x => linksFromHtml(x.text, origin))).filter(x => isArticlePath(x.url)).slice(0, 8);
+  const articlePages = await Promise.all(articleLinks.slice(0, 5).map(x => get(x.url, origin)));
+  const articles = articlePages.map((page, i) => articleFromPage(page, articleLinks[i]?.title || "")).filter((x): x is Article => Boolean(x));
+  return result(articles, 1 + pages.length + articlePages.length, "لم تُستخرج مقالات من صفحات الأقسام أو الأرشيف", articles.length ? { endpoint: categoryUrls[0], format: "category" } : undefined);
 }
 async function verifySamples(source: Source, samples: Article[]): Promise<{ passed: boolean; checked: number; valid: number; errors: string[] }> {
-  const unique = uniqueArticles(samples).slice(0, 2);
+  const unique = uniqueArticles(samples).filter(x => isArticlePath(x.url)).slice(0, 2);
   const errors: string[] = [];
-  if (unique.length < 2) return { passed: false, checked: unique.length * 2, valid: 0, errors: ["يلزم عينتان إخباريتان مستقلتان على الأقل"] };
+  if (unique.length < 2) return { passed: false, checked: unique.length * 2, valid: 0, errors: ["يلزم عينتان من رابطين لمقالين فعليين"] };
   let valid = 0;
   for (let pass = 1; pass <= 2; pass++) {
     const pages = await Promise.all(unique.map(x => get(x.url, source.website)));
     pages.forEach((page, i) => {
-      if (!page.ok) errors.push("المحاولة " + pass + " للعينة " + (i + 1) + ": " + (page.error || page.status));
-      else if (titleFromHtml(page.text).length < 5) errors.push("تعذر التحقق من عنوان صفحة العينة " + (i + 1));
+      const article = articleFromPage(page, unique[i].title);
+      if (!article) errors.push("المحاولة " + pass + " للعينة " + (i + 1) + ": الصفحة ليست مقالًا موثقًا أو العنوان لا يطابق الخبر");
       else valid++;
     });
   }
@@ -243,7 +282,7 @@ export async function benchmarkSource(source: Source) {
   const best = [...methods].sort((a, b) => b.count - a.count)[0];
   const verification = best?.count ? await verifySamples(source, best.samples) : { passed: false, checked: 0, valid: 0, errors: ["لم تنتج أي طريقة عينات قابلة للتحقق"] };
   const allSamples = uniqueArticles(methods.flatMap(x => x.samples));
-  const passed = Boolean(best?.count >= 2 && verification.passed && allSamples.length >= 2);
+  const passed = Boolean(best?.count >= 2 && best.config && verification.passed && allSamples.length >= 2);
   return {
     id: source.id, name: source.name, website: source.website,
     status: passed ? "verified" : "unresolved",
