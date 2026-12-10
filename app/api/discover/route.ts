@@ -57,51 +57,168 @@ function parseFeed(body:string,feedUrl:string):FeedItem[]{
  }).filter(x=>x.title&&x.url);
 }
 
-async function readConfiguredRss(source:Source){
- const origin=source.website;
- const configuredFeed=source.metadata?.feed_url;
- if(!configuredFeed)throw new Error("لم يُحدد رابط RSS لهذا المصدر");
- const feedUrl=safe(configuredFeed.replace(/^http:/i,"https:"),origin);
- if(!feedUrl)throw new Error("رابط RSS غير صالح أو خارج نطاق الناشر");
- const candidates=source.id==="src-156"
-  ?[feedUrl,"https://www.asharqbusiness.com/rss.xml"]
-  :[feedUrl];
- let response:Response|null=null;
- let lastStatus=0;
- for(const candidate of [...new Set(candidates)]){
-  const candidateUrl=safe(candidate,origin);
-  if(!candidateUrl)continue;
-  const current=await fetch(candidateUrl,{
-   headers:source.id==="src-156"
-    ?{accept:"application/rss+xml, application/atom+xml, application/feed+json, application/json, text/xml;q=0.9, */*;q=0.8","user-agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36","accept-language":"ar,en-US;q=0.9,en;q=0.8","referer":"https://asharqbusiness.com/"}
-    :{accept:"application/rss+xml, application/atom+xml, application/feed+json, application/json","user-agent":"SaudiSourceEngine/0.1"},
-   redirect:"follow",signal:AbortSignal.timeout(10000),cache:"no-store"
-  });
-  if(current.ok){response=current;break;}
-  lastStatus=current.status;
+function htmlAttr(tag:string,name:string){
+ const m=tag.match(new RegExp("\\b"+name+"\\s*=\\s*(['\"])(.*?)\\1","i"));
+ return m?.[2]||"";
+}
+function htmlTitle(html:string){
+ const metas=[...html.matchAll(/<meta\b[^>]*>/gi)].map(m=>m[0]);
+ for(const meta of metas){
+  const key=(htmlAttr(meta,"property")||htmlAttr(meta,"name")).toLowerCase();
+  if(["og:title","twitter:title","headline"].includes(key)){
+   const value=decode(htmlAttr(meta,"content"));
+   if(value.length>5)return value.slice(0,300);
+  }
  }
- if(!response)throw new Error("RSS HTTP "+(lastStatus||"unavailable")+" after feed endpoint retries");
- const rawBody=await response.text();
- const body=rawBody.slice(0,2000000);
- const isXml=/<(?:rss|feed|rdf:RDF)(?:\s|>)/i.test(body);
- const json=(()=>{try{const j=JSON.parse(body);return j.version?.includes("jsonfeed")||Array.isArray(j.items)}catch{return false}})();
- if(!isXml&&!json)throw new Error("الاستجابة ليست RSS/Atom/JSON Feed");
- return {url:feedUrl,httpStatus:response.status,contentType:response.headers.get("content-type")||"",format:json?"json":"xml",responseChars:rawBody.length,responseTruncated:rawBody.length>body.length,items:parseFeed(body,feedUrl)};
+ const h1=html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
+ if(h1&&decode(h1[1]).length>5)return decode(h1[1]).slice(0,300);
+ const title=html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
+ return title?decode(title[1]).slice(0,300):"";
+}
+function htmlPublished(html:string){
+ const metas=[...html.matchAll(/<meta\b[^>]*>/gi)].map(m=>m[0]);
+ for(const meta of metas){
+  const key=(htmlAttr(meta,"property")||htmlAttr(meta,"name")||htmlAttr(meta,"itemprop")).toLowerCase();
+  const value=htmlAttr(meta,"content");
+  if(/published_time|datepublished|pubdate/.test(key)&&value&&!Number.isNaN(Date.parse(value)))return new Date(value).toISOString();
+ }
+ const time=html.match(/<time\b[^>]*datetime=["']([^"']+)["']/i);
+ return time&&!Number.isNaN(Date.parse(time[1]))?new Date(time[1]).toISOString():null;
+}
+function isArticleUrl(url:string){
+ try{
+  const path=new URL(url).pathname.toLowerCase();
+  if(path.split("/").filter(Boolean).length<2||/\.(jpg|jpeg|png|gif|webp|pdf|xml|css|js)$/i.test(path))return false;
+  if(/\/(category|categories|tag|tags|author|authors|topic|topics|collection|collections|archive|archives|subscribe|subscription|search|about|contact|privacy|terms)(\/|$)/i.test(path))return false;
+  return true;
+ }catch{return false;}
+}
+function articleSignal(html:string){
+ const metas=[...html.matchAll(/<meta\b[^>]*>/gi)].map(m=>m[0]);
+ const metaArticle=metas.some(meta=>{
+  const key=(htmlAttr(meta,"property")||htmlAttr(meta,"name")||htmlAttr(meta,"itemprop")).toLowerCase();
+  const value=htmlAttr(meta,"content").toLowerCase();
+  return (key==="og:type"&&/article|news/.test(value))||key==="article:published_time"||key==="datepublished";
+ });
+ const jsonLd=[...html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
+  .some(m=>/"@type"\s*:\s*"(?:NewsArticle|Article|ReportageNewsArticle|AnalysisNewsArticle|OpinionNewsArticle)"/i.test(m[1])&&/"datePublished"\s*:/i.test(m[1]));
+ const articleTime=/<article\b/i.test(html)&&/<time\b[^>]*datetime=/i.test(html);
+ return metaArticle||jsonLd||articleTime;
+}
+function articleLinks(html:string,origin:string):FeedItem[]{
+ const out:FeedItem[]=[];
+ for(const m of html.matchAll(/<a\b[^>]*href\s*=\s*(['"])(.*?)\1[^>]*>([\s\S]*?)<\/a>/gi)){
+  const url=safe(m[2],origin),title=decode(m[3]).slice(0,300);
+  if(url&&title.length>=12&&isArticleUrl(url))out.push({title,description:"",url,publishedAt:null});
+ }
+ const seen=new Set<string>();
+ return out.filter(x=>!seen.has(x.url)&&Boolean(seen.add(x.url)));
+}
+async function getSourcePage(url:string,origin:string){
+ const target=safe(url,origin);
+ if(!target)throw new Error("رابط الاستخراج خارج نطاق الناشر");
+ const response=await fetch(target,{
+  headers:{accept:"text/html,application/xhtml+xml,application/rss+xml,application/atom+xml,application/json,application/xml,text/xml;q=0.9,*/*;q=0.7", "user-agent":"Mozilla/5.0 (compatible; SaudiSourceEngine/1.0)"},
+  redirect:"follow",cache:"no-store",signal:AbortSignal.timeout(12000)
+ });
+ if(!samePublisher(new URL(response.url||target).hostname,new URL(origin).hostname))throw new Error("تحويل إلى نطاق خارجي");
+ const text=await response.text();
+ if(!response.ok)throw new Error("HTTP "+response.status+" عند قراءة "+target);
+ return {url:response.url||target,text:text.slice(0,2000000),contentType:response.headers.get("content-type")||""};
+}
+async function verifyExtracted(items:FeedItem[],origin:string){
+ const candidates=items.filter(x=>x.title&&x.url&&safe(x.url,origin)&&isArticleUrl(x.url)).slice(0,8);
+ const verified:FeedItem[]=[];
+ for(const item of candidates){
+  try{
+   const page=await getSourcePage(item.url,origin);
+   if(!/html|xhtml/i.test(page.contentType)||!articleSignal(page.text))continue;
+   const title=htmlTitle(page.text);
+   if(!title)continue;
+   verified.push({...item,title,publishedAt:item.publishedAt||htmlPublished(page.text)});
+   if(verified.length>=8)break;
+  }catch{/* Skip pages that fail live validation. */}
+ }
+ if(verified.length<2)throw new Error("لم يجتز رابطان لمقالين التحقق الحي من صفحات الناشر");
+ return verified;
+}
+async function readConfiguredSource(source:Source){
+ const origin=source.website;
+ const method=String(source.metadata?.extract_method||"");
+ const endpoint=String(source.metadata?.extract_endpoint||source.metadata?.feed_url||"").replace(/&amp;/g,"&");
+ if(!endpoint)throw new Error("لم يُحدد مسار استخراج لهذا المصدر");
+ if(method==="RSS / Atom"||method==="RSS"){
+  const candidates=source.id==="src-156"?[endpoint,"https://www.asharqbusiness.com/rss.xml"]:[endpoint];
+  let parsed:FeedItem[]=[];
+  let actualUrl="";
+  let lastError="";
+  for(const candidate of [...new Set(candidates)]){
+   try{
+    const page=await getSourcePage(candidate,origin);
+    const isXml=/<(?:rss|feed|rdf:RDF)(?:\s|>)/i.test(page.text);
+    const isJson=(()=>{try{const j=JSON.parse(page.text);return j.version?.includes("jsonfeed")||Array.isArray(j.items)}catch{return false}})();
+    if(!isXml&&!isJson)throw new Error("الاستجابة ليست RSS/Atom/JSON Feed");
+    const items=parseFeed(page.text,page.url).filter(x=>safe(x.url,origin));
+    if(items.length>=2){parsed=items;actualUrl=page.url;break;}
+   }catch(error){lastError=String(error);}
+  }
+  if(!parsed.length)throw new Error(lastError||"تعذر قراءة RSS/Atom");
+  const items=await verifyExtracted(parsed,origin);
+  return {url:actualUrl,httpStatus:200,contentType:"feed",format:"xml",responseChars:0,responseTruncated:false,items};
+ }
+ if(method==="JSON / API"){
+  const page=await getSourcePage(endpoint,origin);
+  let data:any;
+  try{data=JSON.parse(page.text)}catch{throw new Error("استجابة JSON غير صالحة")}
+  let items:FeedItem[]=[];
+  if(Array.isArray(data.items))items=parseFeed(page.text,page.url);
+  else if(Array.isArray(data)){
+   items=data.map((x:any)=>({title:decode(String(typeof x.title==="string"?x.title:x.title?.rendered||"")),description:"",url:safe(String(x.link||x.url||""),origin)||"",publishedAt:x.date||x.date_gmt||null})).filter((x:FeedItem)=>x.title&&x.url);
+  }else if(Array.isArray(data.data)){
+   items=data.data.map((x:any)=>({title:decode(String(x.attributes?.title||x.title||"")),description:"",url:safe(String(x.attributes?.path?.alias||x.attributes?.url||x.url||""),origin)||"",publishedAt:x.attributes?.created||null})).filter((x:FeedItem)=>x.title&&x.url);
+  }
+  if(items.length<2)throw new Error("واجهة JSON لم تُرجع خبرين");
+  return {url:page.url,httpStatus:200,contentType:page.contentType,format:"json",responseChars:page.text.length,responseTruncated:false,items:await verifyExtracted(items,origin)};
+ }
+ if(method==="Sitemap XML"){
+  const first=await getSourcePage(endpoint,origin);
+  let locs=[...first.text.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/gi)].map(m=>decode(m[1])).map(x=>safe(x,origin)).filter((x):x is string=>Boolean(x));
+  if(/<sitemapindex/i.test(first.text)){
+   const nested=await Promise.all(locs.slice(0,5).map(async url=>{try{const page=await getSourcePage(url,origin);return [...page.text.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/gi)].map(m=>decode(m[1])).map(x=>safe(x,origin)).filter((x):x is string=>Boolean(x));}catch{return [];}}));
+   locs=nested.flat();
+  }
+  const urls=[...new Set(locs)].filter(isArticleUrl).slice(0,16);
+  const pages=await Promise.all(urls.slice(0,10).map(async url=>{try{return {url,...await getSourcePage(url,origin)}}catch{return null}}));
+  const items=pages.filter((x):x is NonNullable<typeof x>=>Boolean(x)).filter(x=>articleSignal(x.text)).map(x=>({title:htmlTitle(x.text),description:"",url:x.url,publishedAt:htmlPublished(x.text)})).filter(x=>x.title);
+  if(items.length<2)throw new Error("خريطة الموقع لم تُنتج رابطين لمقالين صالحين");
+  return {url:first.url,httpStatus:200,contentType:first.contentType,format:"xml",responseChars:first.text.length,responseTruncated:false,items:items.slice(0,8)};
+ }
+ if(method==="HTML parsing"||method==="Category / Archive"){
+  const page=await getSourcePage(endpoint,origin);
+  let items:FeedItem[]=[];
+  if(articleSignal(page.text)&&htmlTitle(page.text)){
+   items.push({title:htmlTitle(page.text),description:"",url:page.url,publishedAt:htmlPublished(page.text)});
+  }
+  items.push(...articleLinks(page.text,origin));
+  if(method==="Category / Archive"&&items.length<2){
+   const home=await getSourcePage(source.website,origin);
+   items.push(...articleLinks(home.text,origin));
+  }
+  const unique=items.filter((x,i,a)=>a.findIndex(y=>y.url===x.url)===i);
+  const verified=await verifyExtracted(unique,origin);
+  return {url:page.url,httpStatus:200,contentType:page.contentType,format:method==="HTML parsing"?"html":"category",responseChars:page.text.length,responseTruncated:false,items:verified};
+ }
+ throw new Error("طريقة الاستخراج غير مدعومة: "+method);
 }
 
-// Each publisher gets one explicit command. Add the next publisher here when its command is defined.
-const COMMANDS:Record<string,(source:Source)=>Promise<any>>={
- "src-003":readConfiguredRss,
- "src-004":readConfiguredRss,
- "src-012":readConfiguredRss,
- "src-155":readConfiguredRss,
- "src-156":readConfiguredRss
-};
+// Every source is activated only after its own benchmark result is stored in publisher_sources metadata.
+const COMMANDS:Record<string,(source:Source)=>Promise<any>>={};
+const readCommand=(source:Source)=>readConfiguredSource(source);
 
 export async function POST(req:Request){
  try{
   const body=await req.json();
-  const ids=Array.isArray(body.ids)?body.ids.slice(0,6).filter((id:any)=>typeof id==="string"&&id in COMMANDS):[];
+  const ids=Array.isArray(body.ids)?body.ids.slice(0,6).filter((id:any)=>typeof id==="string"&&/^src-\\d{3}$/.test(id)):[];
   const runId=typeof body.runId==="string"&&/^[0-9a-f-]{36}$/i.test(body.runId)?body.runId:null;
   if(!ids.length||!runId)return NextResponse.json({error:"لا يوجد أمر فحص معرّف لهذا المصدر."},{status:400});
   const query=new URLSearchParams({select:"id,name,website,metadata",id:"in.("+ids.join(",")+")"});
@@ -109,7 +226,7 @@ export async function POST(req:Request){
   const sources=await cloudJson<Source[]>(sourceResponse);
   const results=await Promise.all(sources.map(async(source)=>{
    try{
-    const feed=await COMMANDS[source.id](source);
+    const feed=await readCommand(source);
     const enrichedFeed={...feed,classificationMode:"title-keyword-dictionary",classificationNote:"التصنيف يعتمد حصريًا على عنوان الخبر ومطابقته لقاموس الكلمات.",items:feed.items.map((item:any)=>({...item,relevance:classifySaudiRelevance(item.title)}))};
     return {id:source.id,name:source.name,website:source.website,status:"verified",connector:feed.format,feed:enrichedFeed,checkedAt:new Date().toISOString(),note:"تم جلب الأخبار وتصنيفها محليًا."};
    }catch(error){
