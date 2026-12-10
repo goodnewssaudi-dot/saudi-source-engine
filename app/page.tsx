@@ -3,7 +3,7 @@ import {useCallback,useEffect,useMemo,useState} from "react";
 import DigitalGlobe from "./DigitalGlobe";
 import CityClock from "./CityClock";
 import {classifySaudiRelevance} from "@/lib/saudi-relevance";
-type Source={id:string;name:string;website:string;domain:string;status:string;connector:string;verifiedAt:string|null;lastCheckedAt:string|null;lastError:string|null};
+type Source={id:string;name:string;website:string;domain:string;status:string;connector:string;verifiedAt:string|null;lastCheckedAt:string|null;lastError:string|null;rolloutEnabled?:boolean};
 type Result={id:string;name:string;website:string;status:string;connector:string|null;feed:{url:string;format:string;classificationMode?:"rules";classificationNote?:string|null;items:{title:string;description?:string;url:string;publishedAt:string|null;relevance?:{status:"include"|"exclude";matchedKeywords:string[]}}[]}|null;checkedAt:string;note:string};
 export default function Home(){
  const [ready,setReady]=useState({window:false,fonts:false,sources:false,globe:false,clocks:[] as string[]});
@@ -58,7 +58,7 @@ export default function Home(){
  const headlines=useMemo(()=>classifiedHeadlines.filter(item=>item.relevance.status==="include"),[classifiedHeadlines]);
  async function scan(){
   if(busy)return;
-  const all=sources.filter(source=>["src-003","src-004","src-012","src-155","src-156"].includes(source.id));
+  const all=sources.filter(source=>source.rolloutEnabled||source.id==="src-156");
   if(!all.length){setMessage("المصادر المحددة غير محمّلة");return}
   setBusy(true);setProgress(0);setScanCompleted(0);setScanTotal(all.length);setScanDetail("تهيئة محرك الرصد");setMessage("جارٍ بدء الفحص");
   let runId="";let checkedCount=0;let collected:Result[]=[];
