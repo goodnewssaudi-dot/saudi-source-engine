@@ -152,21 +152,35 @@ function publishedFromHtml(html: string): string | null {
 }
 function articleSignal(html: string): boolean {
   const metas = [...html.matchAll(/<meta\b[^>]*>/gi)].map(match => match[0]);
-  const metaArticle = metas.some(meta => {
+  const hasPublishedMeta = metas.some(meta => {
     const key = (attr(meta, "property") || attr(meta, "name") || attr(meta, "itemprop")).toLowerCase();
-    const value = attr(meta, "content").toLowerCase();
-    return (key === "og:type" && /article|news/.test(value)) || key === "article:published_time" || key === "datepublished";
+    const value = attr(meta, "content");
+    return /article:published_time|datepublished|pubdate/.test(key) && value.length > 5 && !Number.isNaN(Date.parse(value));
   });
+  const hasOgArticleType = metas.some(meta =>
+    (attr(meta, "property") || attr(meta, "name")).toLowerCase() === "og:type" &&
+    /article|news/i.test(attr(meta, "content"))
+  );
   const jsonLd = [...html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
-    .some(match => /"@type"\s*:\s*"(?:NewsArticle|Article|ReportageNewsArticle|AnalysisNewsArticle|OpinionNewsArticle)"/i.test(match[1]) && /"datePublished"\s*:/i.test(match[1]));
-  const articleTime = /<article\b/i.test(html) && /<time\b[^>]*datetime=/i.test(html);
-  return metaArticle || jsonLd || articleTime;
+    .some(match => /"@type"\s*:\s*"(?:NewsArticle|Article|ReportageNewsArticle|AnalysisNewsArticle|OpinionNewsArticle)"/i.test(match[1]) &&
+      /"datePublished"\s*:\s*"[^"]+"/i.test(match[1]));
+  const articleTime = /<article\b/i.test(html) && /<time\b[^>]*datetime=["'][^"']+["']/i.test(html);
+  return jsonLd || articleTime || (hasPublishedMeta && hasOgArticleType);
+}
+function titleSimilarity(a: string, b: string): number {
+  const words = (value: string) => new Set(value.toLocaleLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu, " ").split(/\s+/).filter(word => word.length > 2));
+  const left = words(a), right = words(b);
+  if (!left.size || !right.size) return 0;
+  let common = 0;
+  for (const word of left) if (right.has(word)) common++;
+  return common / Math.min(left.size, right.size);
 }
 function itemFromPage(page: Page): FeedItem | null {
   if (!/^text\/html|application\/xhtml/i.test(page.contentType) || !articleSignal(page.text)) return null;
   const title = titleFromHtml(page.text);
-  if (!title) return null;
-  return { title, description: descriptionFromHtml(page.text), url: page.url, publishedAt: publishedFromHtml(page.text) };
+  const publishedAt = publishedFromHtml(page.text);
+  if (!title || !publishedAt || /^(home|homepage|archives?|topics?|latest news|japan wire|travel.?tourism stories|request a paid subscription)$/i.test(title.trim())) return null;
+  return { title, description: descriptionFromHtml(page.text), url: page.url, publishedAt };
 }
 function linksFromHtml(html: string, baseUrl: string, source: Source): FeedItem[] {
   const items: FeedItem[] = [];
@@ -188,11 +202,8 @@ async function fetchArticlePages(urls: string[], source: Source, fallback: FeedI
     pages.forEach((page, index) => {
       if (!page) return;
       const item = itemFromPage(page);
-      if (item) items.push(item);
-      else {
-        const original = fallback.find(entry => entry.url === page.url || entry.url === chunk[index]);
-        if (original) return;
-      }
+      const original = fallback.find(entry => entry.url === page.url || entry.url === chunk[index]);
+      if (item && (!original || titleSimilarity(item.title, original.title) >= 0.35)) items.push(item);
     });
   }
   return unique(items).slice(0, 50);
