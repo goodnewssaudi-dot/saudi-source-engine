@@ -64,9 +64,7 @@ async function readConfiguredRss(source:Source){
  if(!configuredFeed)throw new Error("لم يُحدد رابط RSS لهذا المصدر");
  const feedUrl=safe(configuredFeed.replace(/^http:/i,"https:"),origin);
  if(!feedUrl)throw new Error("رابط RSS غير صالح أو خارج نطاق الناشر");
- const candidates=source.id==="src-156"
-  ?[feedUrl,"https://www.asharqbusiness.com/rss.xml"]
-  :[feedUrl];
+ const candidates=source.id==="src-156"?[feedUrl,"https://www.asharqbusiness.com/rss.xml"]:[feedUrl];
  let response:Response|null=null;
  let lastStatus=0;
  for(const candidate of [...new Set(candidates)]){
@@ -82,12 +80,38 @@ async function readConfiguredRss(source:Source){
   lastStatus=current.status;
  }
  if(!response)throw new Error("RSS HTTP "+(lastStatus||"unavailable")+" after feed endpoint retries");
- const rawBody=await response.text();
- const body=rawBody;
- const isXml=/<(?:rss|feed|rdf:RDF)(?:\s|>)/i.test(body);
- const json=(()=>{try{const j=JSON.parse(body);return j.version?.includes("jsonfeed")||Array.isArray(j.items)}catch{return false}})();
- if(!isXml&&!json)throw new Error("الاستجابة ليست RSS/Atom/JSON Feed");
- return {url:feedUrl,httpStatus:response.status,contentType:response.headers.get("content-type")||"",format:json?"json":"xml",responseChars:rawBody.length,responseTruncated:rawBody.length>body.length,items:parseFeed(body,feedUrl)};
+ const seen=new Set<string>();
+ const items:FeedItem[]=[];
+ let current:Response|null=response;
+ let firstStatus=response.status;
+ let firstContentType=response.headers.get("content-type")||"";
+ let firstUrl=response.url||feedUrl;
+ while(current){
+  const currentUrl=current.url||feedUrl;
+  if(seen.has(currentUrl))break;
+  seen.add(currentUrl);
+  const body=await current.text();
+  const isXml=/<(?:rss|feed|rdf:RDF)(?:\\s|>)/i.test(body);
+  const json=(()=>{try{const j=JSON.parse(body);return j.version?.includes("jsonfeed")||Array.isArray(j.items)}catch{return false}})();
+  if(!isXml&&!json)break;
+  items.push(...parseFeed(body,currentUrl));
+  const linkHeader=current.headers.get("link")||"";
+  const headerNext=linkHeader.match(/<([^>]+)>;\\s*rel=(?:next|"next")/i)?.[1];
+  const bodyNext=body.match(/<(?:atom:)?link\\b[^>]*rel=["']next["'][^>]*href=["']([^"']+)["'][^>]*>/i)?.[1]
+    || body.match(/<(?:atom:)?link\\b[^>]*href=["']([^"']+)["'][^>]*rel=["']next["'][^>]*>/i)?.[1];
+  const next=safe(headerNext||bodyNext||"",currentUrl);
+  if(!next||seen.has(next))break;
+  current=await fetch(next,{
+   headers:source.id==="src-156"
+    ?{accept:"application/rss+xml, application/atom+xml, application/feed+json, application/json, text/xml;q=0.9, */*;q=0.8","user-agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36","accept-language":"ar,en-US;q=0.9,en;q=0.8","referer":"https://asharqbusiness.com/"}
+    :{accept:"application/rss+xml, application/atom+xml, application/feed+json, application/json","user-agent":"SaudiSourceEngine/0.1"},
+   redirect:"follow",signal:AbortSignal.timeout(10000),cache:"no-store"
+  });
+  if(!current.ok)break;
+ }
+ const unique=new Map<string,FeedItem>();
+ for(const item of items)if(item.url&&!unique.has(item.url))unique.set(item.url,item);
+ return {url:firstUrl,httpStatus:firstStatus,contentType:firstContentType,format:firstContentType.toLowerCase().includes("json")?"json":"xml",responseChars:0,responseTruncated:false,items:[...unique.values()]};
 }
 
 const BENCHMARK_ROLLOUT_RUN = "058185ef-6bb7-4feb-abf2-7f4b862529e1";
