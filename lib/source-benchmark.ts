@@ -1,7 +1,7 @@
 type Source = { id: string; name: string; website: string; domain: string; metadata?: Record<string, unknown> };
 type Article = { title: string; url: string; publishedAt: string | null };
 type MethodResult = { ok: boolean; count: number; samples: Article[]; attempts: number; config?: { endpoint: string; format: string }; error?: string };
-type FetchResult = { ok: boolean; status: number; url: string; text: string; contentType: string; error?: string };
+type FetchResult = { ok: boolean; status: number; url: string; text: string; contentType: string; nextUrl?: string; error?: string };
 
 const UA = "SaudiSourceEngine-Benchmark/1.0 (+https://saudi-source-engine.vercel.app)";
 const TIMEOUT_MS = 6500;
@@ -41,7 +41,9 @@ async function get(url: string, origin: string): Promise<FetchResult> {
     }
     const contentType = response.headers.get("content-type") || "";
     const text = await response.text();
-    return { ok: response.ok, status: response.status, url: finalUrl, text, contentType, error: response.ok ? undefined : "HTTP " + response.status };
+    const linkHeader = response.headers.get("link") || "";
+    const nextMatch = linkHeader.match(/<([^>]+)>;\\s*rel=(?:next|"next")/i);
+    return { ok: response.ok, status: response.status, url: finalUrl, text, contentType, nextUrl: nextMatch?.[1] ? safeUrl(nextMatch[1], origin) || undefined : undefined, error: response.ok ? undefined : "HTTP " + response.status };
   } catch (error) {
     return { ok: false, status: 0, url: safe, text: "", contentType: "", error: error instanceof Error ? error.message : "Network error" };
   }
@@ -99,6 +101,35 @@ function uniqueArticles(items: Article[]): Article[] {
     seen.add(x.url);
     return true;
   });
+}
+
+function paginationNext(page: FetchResult): string | null {
+  if (page.nextUrl) return page.nextUrl;
+  const linkTag = [...page.text.matchAll(/<(?:a|link)\\b[^>]*>/gi)].map(match => match[0]).find(value => /rel=(?:next|"next")/i.test(value));
+  if (linkTag) {
+    const href = attr(linkTag, "href");
+    if (href) return safeUrl(href, page.url);
+  }
+  try {
+    const json = JSON.parse(page.text);
+    const next = json.next_url || json.next || json.links?.next || json.pagination?.next;
+    if (typeof next === "string" && next) return safeUrl(next, page.url);
+  } catch {}
+  return null;
+}
+async function collectPaginated(first: FetchResult, origin: string, parse: (page: FetchResult) => Article[]): Promise<Article[]> {
+  const seen = new Set<string>();
+  const items: Article[] = [];
+  let page: FetchResult | null = first;
+  while (page && page.ok && !seen.has(page.url)) {
+    seen.add(page.url);
+    items.push(...parse(page));
+    const next = paginationNext(page);
+    if (!next || seen.has(next)) break;
+    const following = await get(next, origin);
+    page = following.ok ? following : null;
+  }
+  return uniqueArticles(items);
 }
 function parseFeed(text: string, feedUrl: string): Article[] {
   const json = (() => { try { const x = JSON.parse(text); return Array.isArray(x.items) ? x : null; } catch { return null; } })();
@@ -319,7 +350,7 @@ export async function extractConfiguredSource(source: Source) {
   let format = "xml";
 
   if (method === "RSS / Atom") {
-    items = parseFeed(response.text, response.url).filter(item => isArticlePath(item.url));
+    items = await collectPaginated(response, source.website, page => parseFeed(page.text, page.url).filter(item => isArticlePath(item.url)));
     format = response.contentType.toLowerCase().includes("json") ? "json" : "xml";
   } else if (method === "JSON / API") {
     format = "json";
@@ -365,9 +396,8 @@ export async function extractConfiguredSource(source: Source) {
     }
     format = "xml";
   } else if (method === "HTML parsing" || method === "Category / Archive") {
-    const links = linksFromHtml(response.text, response.url)
-      .filter(item => isArticlePath(item.url));
-    items = uniqueArticles(links);
+    items = await collectPaginated(response, source.website, page =>
+      linksFromHtml(page.text, page.url).filter(item => isArticlePath(item.url)));
     format = "html";
   } else {
     throw new Error("طريقة الاستخراج المعتمدة غير معروفة.");
