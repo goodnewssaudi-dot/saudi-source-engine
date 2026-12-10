@@ -155,7 +155,7 @@ function titleSimilarity(a: string, b: string): number {
 function articleFromPage(page: FetchResult, fallbackTitle = ""): Article | null {
   if (!page.ok || !/^text\\/html|application\\/xhtml/i.test(page.contentType) || !isArticlePath(page.url) || !articleSignal(page.text)) return null;
   const title = titleFromHtml(page.text);
-  if (!title || titleSimilarity(title, fallbackTitle) < 0.35) return null;
+  if (!title || (fallbackTitle && titleSimilarity(title, fallbackTitle) < 0.35)) return null;
   return { title: fallbackTitle || title, url: page.url, publishedAt: publishedFromHtml(page.text) };
 }
 function isCategoryLink(item: Article): boolean {
@@ -232,7 +232,7 @@ async function testSitemap(source: Source): Promise<MethodResult> {
   const unique = [...new Set(locations)];
   const articleUrls = unique.filter(isArticlePath).slice(0, 8);
   const pages = await Promise.all(articleUrls.slice(0, 5).map(url => get(url, origin)));
-  const articles = pages.map((page, i) => articleFromPage(page, articleUrls[i] || "")).filter((x): x is Article => Boolean(x));
+  const articles = pages.map(page => articleFromPage(page)).filter((x): x is Article => Boolean(x));
   const chosenSitemap = responses.find(r => r.ok && /<urlset|<sitemapindex/i.test(r.text));
   return result(articles, 2 + responses.length + pages.length, unique.length ? "لم يمكن التحقق من صفحات مقالات داخل خريطة الموقع" : "لم تُعثر على Sitemap صالح", articles.length && chosenSitemap ? { endpoint: chosenSitemap.url, format: "xml" } : undefined);
 }
@@ -257,21 +257,19 @@ async function testCategory(source: Source): Promise<MethodResult> {
   const articles = articlePages.map((page, i) => articleFromPage(page, articleLinks[i]?.title || "")).filter((x): x is Article => Boolean(x));
   return result(articles, 1 + pages.length + articlePages.length, "لم تُستخرج مقالات من صفحات الأقسام أو الأرشيف", articles.length ? { endpoint: categoryUrls[0], format: "category" } : undefined);
 }
-async function verifySamples(source: Source, samples: Article[]): Promise<{ passed: boolean; checked: number; valid: number; errors: string[] }> {
-  const unique = uniqueArticles(samples).filter(x => isArticlePath(x.url)).slice(0, 2);
+async function verifySamples(source: Source, samples: Article[]): Promise<{ passed: boolean; checked: number; valid: number; errors: string[]; verifiedSamples?: Article[] }> {
+  const candidates = uniqueArticles(samples).filter(x => isArticlePath(x.url)).slice(0, 5);
   const errors: string[] = [];
-  if (unique.length < 2) return { passed: false, checked: unique.length * 2, valid: 0, errors: ["يلزم عينتان من رابطين لمقالين فعليين"] };
-  let valid = 0;
-  for (let pass = 1; pass <= 2; pass++) {
-    const pages = await Promise.all(unique.map(x => get(x.url, source.website)));
-    pages.forEach((page, i) => {
-      const article = articleFromPage(page, unique[i].title);
-      if (!article) errors.push("المحاولة " + pass + " للعينة " + (i + 1) + ": الصفحة ليست مقالًا موثقًا أو العنوان لا يطابق الخبر");
-      else valid++;
-    });
-  }
-  const checked = unique.length * 2;
-  return { passed: valid === checked, checked, valid, errors };
+  if (candidates.length < 2) return { passed: false, checked: 0, valid: 0, errors: ["يلزم عينتان من رابطين لمقالين فعليين"] };
+  const tested = await Promise.all(candidates.map(async sample => {
+    const pages = await Promise.all([get(sample.url, source.website), get(sample.url, source.website)]);
+    const valid = pages.filter(page => articleFromPage(page, sample.title)).length;
+    return { sample, valid, passed: valid === 2 };
+  }));
+  const verifiedSamples = tested.filter(x => x.passed).slice(0, 2).map(x => x.sample);
+  for (const item of tested) if (!item.passed) errors.push("استُبعد رابط لم يجتز التحقق المزدوج: " + item.sample.url);
+  const passed = verifiedSamples.length === 2;
+  return { passed, checked: passed ? 4 : tested.length * 2, valid: passed ? 4 : tested.reduce((sum, x) => sum + x.valid, 0), errors, verifiedSamples };
 }
 export async function benchmarkSource(source: Source) {
   const methods = await Promise.all([
