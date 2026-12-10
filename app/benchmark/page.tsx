@@ -21,7 +21,8 @@ export default function BenchmarkPage() {
   useEffect(() => {
     const hash = window.location.hash;
     if (hash.startsWith("#key=")) {
-      const accessKey = decodeURIComponent(hash.slice(5));
+      let accessKey = "";
+      try { accessKey = decodeURIComponent(hash.slice(5)); } catch { accessKey = ""; }
       window.history.replaceState(null, "", window.location.pathname);
       if (accessKey.length >= 20) { setToken(accessKey); void start(accessKey); }
     }
@@ -38,15 +39,16 @@ export default function BenchmarkPage() {
       const sources = startData.sources as Source[];
       if (sources.length !== 299) throw new Error("قائمة المصادر لا تحتوي على 299 مصدرًا");
       let complete = 0, pass = 0;
-      for (let i = 0; i < sources.length; i += 4) {
-        const batch = sources.slice(i, i + 4);
+      for (let i = 0; i < sources.length; i += 1) {
+        const batch = [sources[i]];
         setCurrent(batch.map(x => x.name).join("، "));
         const response = await fetch("/api/benchmark", { method: "POST", headers, body: JSON.stringify({ action: "batch", runId: startData.runId, ids: batch.map(x => x.id) }) });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "تعذرت معالجة الدفعة " + (Math.floor(i / 4) + 1));
         complete += data.checked;
         pass += data.accepted;
-        setRows(old => [...old, ...data.results]);
+        if (!data.result) throw new Error("لم تُرجع واجهة الاختبار نتيجة المصدر");
+        setRows(old => [...old, data.result]);
         setChecked(complete); setAccepted(pass); setProgress(Math.round(complete / sources.length * 100));
       }
       const finishResponse = await fetch("/api/benchmark", { method: "POST", headers, body: JSON.stringify({ action: "finish", runId: startData.runId, checked: complete, accepted: pass }) });
