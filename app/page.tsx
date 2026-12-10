@@ -57,11 +57,10 @@ export default function Home(){
     setResults(old=>({...old,...Object.fromEntries((d.results||[]).map((x:Result)=>[x.id,x]))}));
     setProgress(Math.round(Math.min(i+6,all.length)/Math.max(all.length,1)*100));
    }
-   const finish=await fetch("/api/scan-runs",{method:"PATCH",headers:{"content-type":"application/json"},signal:AbortSignal.timeout(8000),body:JSON.stringify({id:runId,status:"completed",checkedCount,verifiedCount:collected.filter(x=>x.status==="verified").length,unresolvedCount:collected.filter(x=>x.status==="unresolved").length})});
-   if(!finish.ok)throw new Error("تمت القراءة لكن تعذر إغلاق سجل الفحص");
+   await fetch("/api/scan-runs",{method:"PATCH",headers:{"content-type":"application/json"},signal:AbortSignal.timeout(5000),body:JSON.stringify({id:runId,status:"completed",checkedCount,verifiedCount:collected.filter(x=>x.status==="verified").length,unresolvedCount:collected.filter(x=>x.status==="unresolved").length})}).catch(()=>null);
    setMessage("اكتملت قراءة RSS للشرق الأوسط");
   }catch(error){
-   if(runId)await fetch("/api/scan-runs",{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify({id:runId,status:checkedCount?"partial":"failed",checkedCount,verifiedCount:collected.filter(x=>x.status==="verified").length,unresolvedCount:collected.filter(x=>x.status==="unresolved").length,error:String(error)})}).catch(()=>{});
+   if(runId)await fetch("/api/scan-runs",{method:"PATCH",headers:{"content-type":"application/json"},signal:AbortSignal.timeout(5000),body:JSON.stringify({id:runId,status:checkedCount?"partial":"failed",checkedCount,verifiedCount:collected.filter(x=>x.status==="verified").length,unresolvedCount:collected.filter(x=>x.status==="unresolved").length,error:String(error)})}).catch(()=>{});
    setMessage(checkedCount?"اكتمل جزء من الفحص":"تعذر إكمال الفحص");
   }finally{setBusy(false);setProgress(0)}
  }
