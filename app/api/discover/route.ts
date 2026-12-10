@@ -128,17 +128,13 @@ async function getSourcePage(url:string,origin:string){
 }
 async function verifyExtracted(items:FeedItem[],origin:string){
  const candidates=items.filter(x=>x.title&&x.url&&safe(x.url,origin)&&isArticleUrl(x.url)).slice(0,8);
- const verified:FeedItem[]=[];
- for(const item of candidates){
-  try{
-   const page=await getSourcePage(item.url,origin);
-   if(!/html|xhtml/i.test(page.contentType)||!articleSignal(page.text))continue;
-   const title=htmlTitle(page.text);
-   if(!title)continue;
-   verified.push({...item,title,publishedAt:item.publishedAt||htmlPublished(page.text)});
-   if(verified.length>=8)break;
-  }catch{/* Skip pages that fail live validation. */}
- }
+ const pages=await Promise.all(candidates.slice(0,5).map(async item=>{
+  try{return {item,page:await getSourcePage(item.url,origin)}}catch{return null}
+ }));
+ const verified:FeedItem[]=pages.filter((x):x is NonNullable<typeof x>=>Boolean(x)).filter(x=>/html|xhtml/i.test(x.page.contentType)&&articleSignal(x.page.text)).map(x=>{
+  const title=htmlTitle(x.page.text);
+  return title?{...x.item,title,publishedAt:x.item.publishedAt||htmlPublished(x.page.text)}:null;
+ }).filter((x):x is FeedItem=>Boolean(x)).slice(0,8);
  if(verified.length<2)throw new Error("لم يجتز رابطان لمقالين التحقق الحي من صفحات الناشر");
  return verified;
 }
