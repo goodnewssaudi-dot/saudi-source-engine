@@ -1,8 +1,9 @@
 import {NextResponse} from "next/server";
 import {cloudRequest,cloudJson} from "@/lib/cloud";
+import {classifySaudiNews} from "@/lib/ai-saudi-relevance";
 
 export const runtime="nodejs";
-export const maxDuration=20;
+export const maxDuration=60;
 export const dynamic="force-dynamic";
 
 type Source={id:string;name:string;website:string;metadata?:{feed_url?:string;feed_format?:string;feed_scope?:string}};
@@ -92,7 +93,9 @@ export async function POST(req:Request){
   const results=await Promise.all(sources.map(async(source)=>{
    try{
     const feed=await COMMANDS[source.id](source);
-    return {id:source.id,name:source.name,website:source.website,status:"verified",connector:feed.format,feed,checkedAt:new Date().toISOString(),note:"تم تنفيذ أمر قراءة RSS المحدد لهذا الناشر."};
+    const classified=await classifySaudiNews(feed.items);
+    const enrichedFeed={...feed,classificationMode:classified.mode,classificationNote:classified.note,items:feed.items.map((item:any,index:number)=>({...item,relevance:classified.items[index]}))};
+    return {id:source.id,name:source.name,website:source.website,status:"verified",connector:feed.format,feed:enrichedFeed,checkedAt:new Date().toISOString(),note:classified.mode==="ai"?"تم جلب الأخبار وتصنيف صلتها بالسعودية بالذكاء الاصطناعي.":classified.note||"تم جلب الأخبار وتصنيفها بالفلتر المحلي مؤقتًا."};
    }catch(error){
     return {id:source.id,name:source.name,website:source.website,status:"unresolved",connector:null,feed:null,checkedAt:new Date().toISOString(),note:String(error)};
    }
