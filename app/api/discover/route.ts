@@ -29,8 +29,8 @@ export async function POST(req:Request){
   const ids=Array.isArray(body.ids)?body.ids.slice(0,6).filter((id:any)=>typeof id==="string"&&/^src-\d{3}$/.test(id)):[];
   const runId=typeof body.runId==="string"&&/^[0-9a-f-]{36}$/i.test(body.runId)?body.runId:null;
   if(!ids.length||!runId)return NextResponse.json({error:"Send up to six source ids and a valid scan run id."},{status:400});
-  const query=new URLSearchParams({select:"id,name,website",id:\`in.(\${ids.join(",")})\`});
-  const sourceResponse=await cloudRequest(\`publisher_sources?\${query.toString()}\`);
+  const query=new URLSearchParams({select:"id,name,website",id:`in.(${ids.join(",")})`});
+  const sourceResponse=await cloudRequest(`publisher_sources?${query.toString()}`);
   const sources=await cloudJson<Source[]>(sourceResponse);
   const results=await Promise.all(sources.map(async(source)=>{
    const origin=source.website;let discovered:any=null;
