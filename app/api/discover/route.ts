@@ -1,6 +1,6 @@
 import {NextResponse} from "next/server";
 import {cloudRequest,cloudJson} from "@/lib/cloud";
-import {classifySaudiNews} from "@/lib/ai-saudi-relevance";
+import {classifySaudiRelevance} from "@/lib/saudi-relevance";
 
 export const runtime="nodejs";
 export const maxDuration=60;
@@ -93,9 +93,8 @@ export async function POST(req:Request){
   const results=await Promise.all(sources.map(async(source)=>{
    try{
     const feed=await COMMANDS[source.id](source);
-    const classified=await classifySaudiNews(feed.items);
-    const enrichedFeed={...feed,classificationMode:classified.mode,classificationNote:classified.note,items:feed.items.map((item:any,index:number)=>({...item,relevance:classified.items[index]}))};
-    return {id:source.id,name:source.name,website:source.website,status:"verified",connector:feed.format,feed:enrichedFeed,checkedAt:new Date().toISOString(),note:classified.mode==="ai"?"تم جلب الأخبار وتصنيف صلتها بالسعودية بالذكاء الاصطناعي.":classified.note||"تم جلب الأخبار وتصنيفها بالفلتر المحلي مؤقتًا."};
+    const enrichedFeed={...feed,classificationMode:"rules",classificationNote:null,items:feed.items.map((item:any)=>({...item,relevance:classifySaudiRelevance(item.title,item.description||"")}))};
+    return {id:source.id,name:source.name,website:source.website,status:"verified",connector:feed.format,feed:enrichedFeed,checkedAt:new Date().toISOString(),note:"تم جلب الأخبار وتصنيفها محليًا."};
    }catch(error){
     return {id:source.id,name:source.name,website:source.website,status:"unresolved",connector:null,feed:null,checkedAt:new Date().toISOString(),note:String(error)};
    }
