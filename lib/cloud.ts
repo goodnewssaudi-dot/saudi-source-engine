@@ -6,7 +6,6 @@ function cloudHeaders(init:RequestInit={}){
   if(!base||!publishableKey||!internalKey)throw new Error("Cloud storage is not configured.");
   const headers=new Headers(init.headers);
   headers.set("apikey",publishableKey);
-  headers.set("Authorization",`Bearer ${publishableKey}`);
   headers.set("x-sse-internal-key",internalKey);
   return headers;
 }
