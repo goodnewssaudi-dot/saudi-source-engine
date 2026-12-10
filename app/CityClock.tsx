@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 
 type Props = { timeZone: string; onReady?: (timeZone: string) => void };
 
@@ -11,7 +11,7 @@ function Flag({ country }: { country: "sa" | "us" }) {
   return <img className="clockFlag clockFlagUS" src="https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_the_United_States_(official_proportions).svg" alt="علم الولايات المتحدة الأمريكية" draggable={false} />;
 }
 
-export default function CityClock({ timeZone, onReady }: Props) {
+function CityClock({ timeZone, onReady }: Props) {
   const hourHand = useRef<HTMLSpanElement>(null);
   const minuteHand = useRef<HTMLSpanElement>(null);
   const secondHand = useRef<HTMLSpanElement>(null);
@@ -71,3 +71,5 @@ export default function CityClock({ timeZone, onReady }: Props) {
     </div>
   );
 }
+
+export default memo(CityClock);
