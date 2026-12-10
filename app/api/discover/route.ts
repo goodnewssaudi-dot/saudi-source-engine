@@ -93,7 +93,7 @@ export async function POST(req:Request){
   const results=await Promise.all(sources.map(async(source)=>{
    try{
     const feed=await COMMANDS[source.id](source);
-    const enrichedFeed={...feed,classificationMode:"rules",classificationNote:null,items:feed.items.map((item:any)=>({...item,relevance:classifySaudiRelevance(item.title,item.description||"")}))};
+    const enrichedFeed={...feed,classificationMode:"title-keyword-dictionary",classificationNote:"التصنيف يعتمد حصريًا على عنوان الخبر ومطابقته لقاموس الكلمات.",items:feed.items.map((item:any)=>({...item,relevance:classifySaudiRelevance(item.title)}))};
     return {id:source.id,name:source.name,website:source.website,status:"verified",connector:feed.format,feed:enrichedFeed,checkedAt:new Date().toISOString(),note:"تم جلب الأخبار وتصنيفها محليًا."};
    }catch(error){
     return {id:source.id,name:source.name,website:source.website,status:"unresolved",connector:null,feed:null,checkedAt:new Date().toISOString(),note:String(error)};
