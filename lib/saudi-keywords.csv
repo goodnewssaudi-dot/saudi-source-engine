@@ -20,7 +20,6 @@ Saudi National Bank,listed_company,en,Saudi National Bank,strong,Market-cap rank
 البنك الأهلي السعودي,listed_company,ar,Saudi National Bank,strong,Market-cap ranking; checked 2026-12-09
 SNB,listed_company,en,Saudi National Bank,strong,Market-cap ranking; checked 2026-12-09
 1180,listed_company,ticker,Saudi National Bank,strong,Market-cap ranking; checked 2026-12-09
-الأهلي,listed_company_alias,ar,Saudi National Bank,strong,Alias; verify in context
 البنك الأهلي,listed_company_alias,ar,Saudi National Bank,strong,Alias; verify in context
 Saudi National Bank Saudi,listed_company_context,en,Saudi National Bank,strong,Generated company-context form
 البنك الأهلي السعودي السعودية,listed_company_context,ar,Saudi National Bank,strong,Generated company-context form
@@ -633,7 +632,6 @@ Ministry of Interior,government_entity,en,وزارة الداخلية,strong,Bur
 Interior,government_entity_alias,en,وزارة الداخلية,medium,Short form; context required
 وزارة الدفاع,government_entity,ar,وزارة الدفاع,strong,Bureau of Experts official nomenclature / government directory
 Ministry of Defense,government_entity,en,وزارة الدفاع,strong,Bureau of Experts official nomenclature / government directory
-الدفاع,government_entity_alias,ar,وزارة الدفاع,medium,Short form; context required
 Defense,government_entity_alias,en,وزارة الدفاع,medium,Short form; context required
 وزارة الخارجية,government_entity,ar,وزارة الخارجية,strong,Bureau of Experts official nomenclature / government directory
 Ministry of Foreign Affairs,government_entity,en,وزارة الخارجية,strong,Bureau of Experts official nomenclature / government directory
@@ -641,7 +639,6 @@ Ministry of Foreign Affairs,government_entity,en,وزارة الخارجية,str
 Foreign Affairs,government_entity_alias,en,وزارة الخارجية,medium,Short form; context required
 وزارة المالية,government_entity,ar,وزارة المالية,strong,Bureau of Experts official nomenclature / government directory
 Ministry of Finance,government_entity,en,وزارة المالية,strong,Bureau of Experts official nomenclature / government directory
-المالية,government_entity_alias,ar,وزارة المالية,medium,Short form; context required
 Finance,government_entity_alias,en,وزارة المالية,medium,Short form; context required
 وزارة العدل,government_entity,ar,وزارة العدل,strong,Bureau of Experts official nomenclature / government directory
 Ministry of Justice,government_entity,en,وزارة العدل,strong,Bureau of Experts official nomenclature / government directory
@@ -653,7 +650,6 @@ Ministry of Health,government_entity,en,وزارة الصحة,strong,Bureau of E
 Health,government_entity_alias,en,وزارة الصحة,medium,Short form; context required
 وزارة التعليم,government_entity,ar,وزارة التعليم,strong,Bureau of Experts official nomenclature / government directory
 Ministry of Education,government_entity,en,وزارة التعليم,strong,Bureau of Experts official nomenclature / government directory
-التعليم,government_entity_alias,ar,وزارة التعليم,medium,Short form; context required
 Education,government_entity_alias,en,وزارة التعليم,medium,Short form; context required
 وزارة التجارة,government_entity,ar,وزارة التجارة,strong,Bureau of Experts official nomenclature / government directory
 Ministry of Commerce,government_entity,en,وزارة التجارة,strong,Bureau of Experts official nomenclature / government directory
@@ -665,7 +661,6 @@ Ministry of Investment,government_entity,en,وزارة الاستثمار,strong
 Investment,government_entity_alias,en,وزارة الاستثمار,medium,Short form; context required
 وزارة الطاقة,government_entity,ar,وزارة الطاقة,strong,Bureau of Experts official nomenclature / government directory
 Ministry of Energy,government_entity,en,وزارة الطاقة,strong,Bureau of Experts official nomenclature / government directory
-الطاقة,government_entity_alias,ar,وزارة الطاقة,medium,Short form; context required
 Energy,government_entity_alias,en,وزارة الطاقة,medium,Short form; context required
 وزارة الصناعة والثروة المعدنية,government_entity,ar,وزارة الصناعة والثروة المعدنية,strong,Bureau of Experts official nomenclature / government directory
 Ministry of Industry and Mineral Resources,government_entity,en,وزارة الصناعة والثروة المعدنية,strong,Bureau of Experts official nomenclature / government directory
@@ -975,7 +970,6 @@ Cultural Development Fund,government_entity,en,صندوق التنمية الث�
 صندوق تنمية الموارد البشرية,government_entity,ar,صندوق تنمية الموارد البشرية,strong,Bureau of Experts official nomenclature / government directory
 Human Resources Development Fund,government_entity,en,صندوق تنمية الموارد البشرية,strong,Bureau of Experts official nomenclature / government directory
 تنمية الموارد البشرية,government_entity_alias,ar,صندوق تنمية الموارد البشرية,medium,Short form; context required
-هدف,government_entity,ar,هدف,strong,Bureau of Experts official nomenclature / government directory
 HRDF,government_entity,en,هدف,strong,Bureau of Experts official nomenclature / government directory
 بنك التنمية الاجتماعية,government_entity,ar,بنك التنمية الاجتماعية,strong,Bureau of Experts official nomenclature / government directory
 Social Development Bank,government_entity,en,بنك التنمية الاجتماعية,strong,Bureau of Experts official nomenclature / government directory
@@ -1362,7 +1356,6 @@ KFUPM,abbreviation,en,جامعة الملك فهد للبترول والمعاد
 TASI,abbreviation,en,تاسي,medium,Official/common abbreviation; context required
 تاسي,abbreviation,ar,تاسي,strong,Official/common abbreviation
 Tadawul,abbreviation,en,تداول,medium,Official/common abbreviation; context required
-تداول,abbreviation,ar,تداول,strong,Official/common abbreviation
 مشروع السعودية,saudi_context_phrase,ar,السعودية,medium,Generated context phrase; use conjunction with entity match
 project Saudi Arabia,saudi_context_phrase,en,السعودية,medium,Generated context phrase; use conjunction with entity match
 استثمار السعودية,saudi_context_phrase,ar,السعودية,medium,Generated context phrase; use conjunction with entity match
