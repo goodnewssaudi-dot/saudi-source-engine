@@ -188,7 +188,7 @@ async function readConfiguredSource(source:Source){
    locs=nested.flat();
   }
   const urls=[...new Set(locs)].filter(isArticleUrl).slice(0,16);
-  const pages=await Promise.all(urls.slice(0,10).map(async url=>{try{return {url,...await getSourcePage(url,origin)}}catch{return null}}));
+  const pages=await Promise.all(urls.slice(0,10).map(async url=>{try{return await getSourcePage(url,origin)}catch{return null}}));
   const items=pages.filter((x):x is NonNullable<typeof x>=>Boolean(x)).filter(x=>articleSignal(x.text)).map(x=>({title:htmlTitle(x.text),description:"",url:x.url,publishedAt:htmlPublished(x.text)})).filter(x=>x.title);
   if(items.length<2)throw new Error("خريطة الموقع لم تُنتج رابطين لمقالين صالحين");
   return {url:first.url,httpStatus:200,contentType:first.contentType,format:"xml",responseChars:first.text.length,responseTruncated:false,items:items.slice(0,8)};
