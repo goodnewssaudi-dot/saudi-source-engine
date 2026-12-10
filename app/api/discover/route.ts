@@ -86,11 +86,13 @@ async function readConfiguredRss(source:Source){
  let firstStatus=response.status;
  let firstContentType=response.headers.get("content-type")||"";
  let firstUrl=response.url||feedUrl;
+ let responseChars=0;
  while(current){
   const currentUrl=current.url||feedUrl;
   if(seen.has(currentUrl))break;
   seen.add(currentUrl);
   const body=await current.text();
+  responseChars+=body.length;
   const isXml=/<(?:rss|feed|rdf:RDF)(?:\\s|>)/i.test(body);
   const json=(()=>{try{const j=JSON.parse(body);return j.version?.includes("jsonfeed")||Array.isArray(j.items)}catch{return false}})();
   if(!isXml&&!json)break;
@@ -111,7 +113,7 @@ async function readConfiguredRss(source:Source){
  }
  const unique=new Map<string,FeedItem>();
  for(const item of items)if(item.url&&!unique.has(item.url))unique.set(item.url,item);
- return {url:firstUrl,httpStatus:firstStatus,contentType:firstContentType,format:firstContentType.toLowerCase().includes("json")?"json":"xml",responseChars:0,responseTruncated:false,items:[...unique.values()]};
+ return {url:firstUrl,httpStatus:firstStatus,contentType:firstContentType,format:firstContentType.toLowerCase().includes("json")?"json":"xml",responseChars,responseTruncated:false,items:[...unique.values()]};
 }
 
 const BENCHMARK_ROLLOUT_RUN = "058185ef-6bb7-4feb-abf2-7f4b862529e1";
