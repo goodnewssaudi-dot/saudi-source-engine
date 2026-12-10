@@ -5,7 +5,6 @@ type FetchResult = { ok: boolean; status: number; url: string; text: string; con
 
 const UA = "SaudiSourceEngine-Benchmark/1.0 (+https://saudi-source-engine.vercel.app)";
 const TIMEOUT_MS = 6500;
-const MAX_BODY = 1_500_000;
 const baseHost = (host: string) => host.toLowerCase().replace(/^www\./, "");
 const samePublisher = (host: string, expected: string) => {
   const a = baseHost(host), b = baseHost(expected);
@@ -41,7 +40,7 @@ async function get(url: string, origin: string): Promise<FetchResult> {
       return { ok: false, status: response.status, url: finalUrl, text: "", contentType: response.headers.get("content-type") || "", error: "تحويل إلى نطاق مختلف" };
     }
     const contentType = response.headers.get("content-type") || "";
-    const text = (await response.text()).slice(0, MAX_BODY);
+    const text = await response.text();
     return { ok: response.ok, status: response.status, url: finalUrl, text, contentType, error: response.ok ? undefined : "HTTP " + response.status };
   } catch (error) {
     return { ok: false, status: 0, url: safe, text: "", contentType: "", error: error instanceof Error ? error.message : "Network error" };
@@ -341,7 +340,7 @@ export async function extractConfiguredSource(source: Source) {
       .map(match => safeUrl(decode(match[1]), source.website))
       .filter((value): value is string => Boolean(value));
     if (/<sitemapindex\b/i.test(response.text)) {
-      const children = await Promise.all(firstLocations.slice(0, 2).map(url => get(url, source.website)));
+      const children = await Promise.all(firstLocations.map(url => get(url, source.website)));
       sitemapResponses.push(...children.filter(child => child.ok));
     }
     const sitemapEntries: Article[] = [];
@@ -374,8 +373,8 @@ export async function extractConfiguredSource(source: Source) {
     throw new Error("طريقة الاستخراج المعتمدة غير معروفة.");
   }
 
-  const clean = uniqueArticles(items).slice(0, 8);
-  if (clean.length < 2) throw new Error("نقطة الاستخراج استجابت، لكنها لم تُرجع مقالات كافية.");
+  const clean = uniqueArticles(items);
+  if (!clean.length) throw new Error("نقطة الاستخراج لم تُرجع مقالات صالحة.");
 
   return {
     url: response.url,
