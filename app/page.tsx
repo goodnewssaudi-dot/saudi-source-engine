@@ -54,7 +54,8 @@ export default function Home(){
    setRefreshing(false);
   }
  };
- const deferredResults=useDeferredValue(results);\n const classifiedHeadlines=useMemo(()=>Object.values(deferredResults).flatMap(source=>(source.feed?.items||[]).map(item=>({...item,sourceName:source.name,relevance:classifySaudiRelevance(item.title)}))).sort((a,b)=>{const da=a.publishedAt?Date.parse(a.publishedAt):0;const db=b.publishedAt?Date.parse(b.publishedAt):0;return db-da}),[deferredResults]);
+ const deferredResults=useDeferredValue(results);
+ const classifiedHeadlines=useMemo(()=>Object.values(deferredResults).flatMap(source=>(source.feed?.items||[]).map(item=>({...item,sourceName:source.name,relevance:classifySaudiRelevance(item.title)}))).sort((a,b)=>{const da=a.publishedAt?Date.parse(a.publishedAt):0;const db=b.publishedAt?Date.parse(b.publishedAt):0;return db-da}),[deferredResults]);
  const headlines=useMemo(()=>classifiedHeadlines.filter(item=>item.relevance.status==="include"),[classifiedHeadlines]);
  async function scan(){
   if(busy)return;
