@@ -12,7 +12,6 @@ function Flag({ country }: { country: "sa" | "us" }) {
 }
 
 export default function CityClock({ timeZone, onReady }: Props) {
-  const face = useRef<HTMLDivElement>(null);
   const hourHand = useRef<HTMLSpanElement>(null);
   const minuteHand = useRef<HTMLSpanElement>(null);
   const secondHand = useRef<HTMLSpanElement>(null);
@@ -59,7 +58,7 @@ export default function CityClock({ timeZone, onReady }: Props) {
   return (
     <div className="cityClock" aria-label={isSaudi ? "ساعة الرياض" : "ساعة واشنطن"}>
       <Flag country={isSaudi ? "sa" : "us"} />
-      <div ref={face} className="clockFace" role="img" aria-label={isSaudi ? "ساعة الرياض" : "ساعة واشنطن"}>
+      <div className="clockFace" role="img" aria-label={isSaudi ? "ساعة الرياض" : "ساعة واشنطن"}>
         <span className="clockNumber twelve">12</span>
         <span className="clockNumber three">3</span>
         <span className="clockNumber six">6</span>
