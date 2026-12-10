@@ -9,23 +9,17 @@ function fallback(items:NewsItem[]):SaudiRelevance[]{
 
 async function classifyBatch(items:NewsItem[],apiKey:string,model:string):Promise<SaudiRelevance[]>{
  const payload=items.map((item,index)=>({index,title:item.title.slice(0,500),description:(item.description||"").slice(0,2500)}));
- const response=await fetch("https://api.openai.com/v1/chat/completions",{
+ const response=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",{
   method:"POST",
-  headers:{authorization:"Bearer "+apiKey,"content-type":"application/json"},
+  headers:{"x-goog-api-key":apiKey,"content-type":"application/json"},
   signal:AbortSignal.timeout(45000),
   body:JSON.stringify({
-   model,
-   temperature:0,
-   response_format:{type:"json_object"},
-   messages:[
-    {role:"system",content:"أنت مصنف تحريري متخصص في تحديد ما إذا كان الخبر مرتبطًا بالسعودية. اقرأ العنوان والملخص معًا وافهم الموضوع والسياق، ولا تعتمد على مجرد وجود كلمة مفتاحية. أجب بصيغة JSON فقط بالشكل {\"decisions\":[{\"index\":0,\"related\":true,\"reason\":\"سبب موجز بالعربية\"}]}. related=true إذا كان موضوع الخبر عن السعودية أو جهة/شركة/مشروع/شخصية/مدينة سعودية، أو يتناول حدثًا خارج المملكة له أثر مباشر وجوهري على السعودية أو مصالحها. يشمل ذلك الشركات السعودية وأنشطتها الدولية والاستثمارات السعودية والرياضة السعودية والمواطنين والجهات السعودية. related=false إذا كان ذكر السعودية أو مدينة أو جهة سعودية عابرًا ولا يمثل موضوع الخبر ولا أثرًا جوهريًا عليه. عند الشك الحقيقي بسبب نقص المعلومات اختر true لتقليل تفويت الأخبار السعودية. لا تعتبر مجرد ذكر مدينة عالمية أو اسم مشابه دليلًا على الصلة بالسعودية. يجب أن تعيد قرارًا واحدًا لكل index دون إسقاط أي عنصر."},
-    {role:"user",content:"صنّف الأخبار التالية. حافظ على أرقام index كما هي، وأعد جميع القرارات.\n"+JSON.stringify(payload)}
-   ]
-  })
+   generationConfig:{temperature:0,responseMimeType:"application/json"},
+   contents:[{role:"user",parts:[{text:"أنت مصنف تحريري متخصص في تحديد ما إذا كان الخبر مرتبطًا بالسعودية. اقرأ العنوان والملخص معًا وافهم الموضوع والسياق، ولا تعتمد على مجرد وجود كلمة مفتاحية. أجب بصيغة JSON فقط بالشكل {\\"decisions\\":[{\\"index\\":0,\\"related\\":true,\\"reason\\":\\"سبب موجز بالعربية\\"}]}. related=true إذا كان موضوع الخبر عن السعودية أو جهة/شركة/مشروع/شخصية/مدينة سعودية، أو يتناول حدثًا خارج المملكة له أثر مباشر وجوهري على السعودية أو مصالحها. يشمل ذلك الشركات السعودية وأنشطتها الدولية والاستثمارات السعودية والرياضة السعودية والمواطنين والجهات السعودية. related=false إذا كان ذكر السعودية أو مدينة أو جهة سعودية عابرًا ولا يمثل موضوع الخبر ولا أثرًا جوهريًا عليه. عند الشك الحقيقي بسبب نقص المعلومات اختر true لتقليل تفويت الأخبار السعودية. لا تعتبر مجرد ذكر مدينة عالمية أو اسم مشابه دليلًا على الصلة بالسعودية. يجب أن تعيد قرارًا واحدًا لكل index دون إسقاط أي عنصر.\\n\\nصنّف الأخبار التالية. حافظ على أرقام index كما هي، وأعد جميع القرارات.\\n"+JSON.stringify(payload)}]}]})
  });
- if(!response.ok)throw new Error("AI classification HTTP "+response.status);
+ if(!response.ok){const detail=await response.text();throw new Error("Gemini classification HTTP "+response.status+": "+detail.slice(0,300));}
  const data=await response.json();
- const raw=data.choices?.[0]?.message?.content;
+ const raw=data.candidates?.[0]?.content?.parts?.map((part:any)=>part.text||"").join("");
  if(typeof raw!=="string")throw new Error("AI classification returned no content");
  const parsed=JSON.parse(raw) as {decisions?:Decision[]};
  if(!Array.isArray(parsed.decisions))throw new Error("AI classification response has no decisions");
@@ -41,9 +35,9 @@ async function classifyBatch(items:NewsItem[],apiKey:string,model:string):Promis
 }
 
 export async function classifySaudiNews(items:NewsItem[]):Promise<{items:SaudiRelevance[];mode:"ai"|"rules_fallback";note:string|null}>{
- const apiKey=process.env.OPENAI_API_KEY;
- if(!apiKey)return {items:fallback(items),mode:"rules_fallback",note:"OPENAI_API_KEY غير مضبوط؛ استُخدم الفلتر المحلي مؤقتًا."};
- const model=process.env.OPENAI_MODEL||"gpt-4.1-mini";
+ const apiKey=process.env.GEMINI_API_KEY;
+ if(!apiKey)return {items:fallback(items),mode:"rules_fallback",note:"GEMINI_API_KEY غير مضبوط؛ استُخدم الفلتر المحلي مؤقتًا."};
+ const model="gemini-2.5-flash";
  try{
   const batches:NewsItem[][]=[];
   for(let offset=0;offset<items.length;offset+=40)batches.push(items.slice(offset,offset+40));
