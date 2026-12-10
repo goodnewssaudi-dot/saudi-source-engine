@@ -63,11 +63,24 @@ async function readConfiguredRss(source:Source){
  if(!configuredFeed)throw new Error("لم يُحدد رابط RSS لهذا المصدر");
  const feedUrl=safe(configuredFeed.replace(/^http:/i,"https:"),origin);
  if(!feedUrl)throw new Error("رابط RSS غير صالح أو خارج نطاق الناشر");
- const response=await fetch(feedUrl,{
-  headers:{accept:"application/rss+xml, application/atom+xml, application/feed+json, application/json","user-agent":"SaudiSourceEngine/0.1"},
-  redirect:"follow",signal:AbortSignal.timeout(10000),cache:"no-store"
- });
- if(!response.ok)throw new Error("RSS HTTP "+response.status);
+ const candidates=source.id==="src-156"
+  ?[feedUrl,"https://www.asharqbusiness.com/rss.xml"]
+  :[feedUrl];
+ let response:Response|null=null;
+ let lastStatus=0;
+ for(const candidate of [...new Set(candidates)]){
+  const candidateUrl=safe(candidate,origin);
+  if(!candidateUrl)continue;
+  const current=await fetch(candidateUrl,{
+   headers:source.id==="src-156"
+    ?{accept:"application/rss+xml, application/atom+xml, application/feed+json, application/json, text/xml;q=0.9, */*;q=0.8","user-agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36","accept-language":"ar,en-US;q=0.9,en;q=0.8","referer":"https://asharqbusiness.com/"}
+    :{accept:"application/rss+xml, application/atom+xml, application/feed+json, application/json","user-agent":"SaudiSourceEngine/0.1"},
+   redirect:"follow",signal:AbortSignal.timeout(10000),cache:"no-store"
+  });
+  if(current.ok){response=current;break;}
+  lastStatus=current.status;
+ }
+ if(!response)throw new Error("RSS HTTP "+(lastStatus||"unavailable")+" after feed endpoint retries");
  const rawBody=await response.text();
  const body=rawBody.slice(0,2000000);
  const isXml=/<(?:rss|feed|rdf:RDF)(?:\s|>)/i.test(body);
