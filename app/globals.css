@@ -62,3 +62,36 @@ body::-webkit-scrollbar,
 .scanline>small{padding:3px 1px;font-size:10px;line-height:1.8}
 @keyframes quietScanSheen{0%{transform:translateX(-160%);opacity:0}25%{opacity:.5}70%{opacity:.5}100%{transform:translateX(380%);opacity:0}}
 @media(prefers-reduced-motion:reduce){.scanline .track b{transition:none}.scanline .track b:after{animation:none}}
+
+
+/* Responsive scan console: render only the current source batch. */
+.scanConsole{margin:13px 0 19px;padding:15px 16px 13px;border:1px solid rgba(190,164,111,.24);border-radius:16px;background:linear-gradient(145deg,rgba(21,30,43,.88),rgba(12,18,27,.92));box-shadow:inset 0 1px rgba(255,255,255,.035)}
+.scanConsoleHead{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.scanConsoleTitle{display:flex;align-items:center;gap:10px;min-width:0}
+.scanConsoleTitle>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.scanConsoleTitle strong{font-size:12px;font-weight:600;color:#e8dfcc}
+.scanConsoleTitle small{font-size:10px;color:#8794a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scanPulse{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#c9aa69;box-shadow:0 0 0 4px rgba(201,170,105,.10)}
+.scanConsole.is-running .scanPulse{animation:scanPulse 1.8s ease-in-out infinite}
+.scanPercent{display:flex;align-items:baseline;gap:2px;flex:0 0 auto;color:#e2c98f;font-variant-numeric:tabular-nums}
+.scanPercent strong{font-size:25px;line-height:1;font-weight:500;letter-spacing:-1px}
+.scanPercent span{font-size:10px;color:#b49a66}
+.scanTrack{height:4px;margin:13px 0 9px;overflow:hidden;border-radius:8px;background:rgba(157,171,190,.15)}
+.scanTrack>span{display:block;width:100%;height:100%;transform-origin:left center;border-radius:inherit;background:linear-gradient(90deg,#8c7042,#d5b875 75%,#f0dfb4);transition:transform .45s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.scanConsoleMeta{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#8491a3;font-size:9px;line-height:1.6}
+.scanConsoleMeta span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scanConsoleMeta span:last-child{flex:0 0 auto;color:#b19a6d;font-variant-numeric:tabular-nums}
+.scanQueue{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07)}
+.scanQueueHeading{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;color:#b8c1ce;font-size:10px}
+.scanQueueHeading span{color:#8b97a8;font-variant-numeric:tabular-nums}
+.scanQueueList{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px}
+.scanQueueItem{display:flex;align-items:center;gap:7px;min-width:0;min-height:25px;color:#c2cad4;font-size:9px}
+.scanQueueItem>span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.scanQueueItem small{flex:0 0 auto;color:#78869a;font-size:8px}
+.queueStatus{display:grid;place-items:center;width:13px;height:13px;flex:0 0 13px;border:1px solid #586477;border-radius:50%;font-size:8px;line-height:1;color:#d7c28f}
+.scanQueueItem.active .queueStatus{border-color:#c7a96c;box-shadow:0 0 0 3px rgba(199,169,108,.10);animation:scanPulse 1.8s ease-in-out infinite}
+.scanQueueItem.done .queueStatus{border-color:#5b9a78;color:#91d2a9;background:rgba(48,111,76,.16)}
+.scanQueueItem.failed .queueStatus{border-color:#9a755f;color:#d3a78d}
+@keyframes scanPulse{50%{opacity:.45;box-shadow:0 0 0 5px rgba(199,169,108,.035)}}
+@media(max-width:620px){.scanConsole{padding:13px 12px 11px;border-radius:14px}.scanQueueList{grid-template-columns:1fr}.scanQueueItem{min-height:23px}.scanPercent strong{font-size:23px}}
+@media(prefers-reduced-motion:reduce){.scanConsole.is-running .scanPulse,.scanQueueItem.active .queueStatus{animation:none}.scanTrack>span{transition:none}}
