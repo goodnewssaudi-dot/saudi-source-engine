@@ -176,18 +176,18 @@ function titleSimilarity(a: string, b: string): number {
   return common / Math.min(left.size, right.size);
 }
 function isGenericTitle(title: string): boolean {
-  const value = title.replace(/\\s+/g, " ").trim();
+  const value = title.replace(/\s+/g, " ").trim();
   return /^(?:TASS:|Special projects|Press Releases|Privacy Policy|Anti-Corruption|Best Stocks to Buy Now|Personal Finance|SZ Gute Werke|أخبار اليوم|تحقيقات ميدانية|NIKKEI (?:Prime|FT the World|Tech Foresight)|Space Minds Podcast|Commercial Space Transformers Video Series|Leading Women in Space|Stellar Dispatch|Editorial Calendar|Actualit[eé]s High Tech|Le Figaro Magazine|Sachsen-Anhalt - aktuelle Themen|Travel.?tourism stories|Japan Wire|Request a paid subscription)/i.test(value) ||
-    /\\b(?:podcast|video series|editorial calendar|privacy policy|terms & conditions|advertising contact|subscribe now)\\b/i.test(value) ||
+    /\b(?:podcast|video series|editorial calendar|privacy policy|terms & conditions|advertising contact|subscribe now)\b/i.test(value) ||
     /^(?:Home|Homepage|Archives?|Topics?|Latest News|News|About Us|Contact Us)$/i.test(value);
 }
 function itemFromPage(page: Page): FeedItem | null {
-  if (!/^text\\/html|application\\/xhtml/i.test(page.contentType) || !articleSignal(page.text)) return null;
+  if (!/^text\/html|application\/xhtml/i.test(page.contentType) || !articleSignal(page.text)) return null;
   const title = titleFromHtml(page.text);
   const publishedAt = publishedFromHtml(page.text);
   const path = new URL(page.url).pathname;
   const segments = path.split("/").filter(Boolean);
-  const articlePath = segments.length >= 2 || /\\/articles?\\//i.test(path);
+  const articlePath = segments.length >= 2 || /\/articles?\//i.test(path);
   if (!title || isGenericTitle(title) || (!articlePath && !publishedAt)) return null;
   return { title, description: descriptionFromHtml(page.text), url: page.url, publishedAt };
 }
