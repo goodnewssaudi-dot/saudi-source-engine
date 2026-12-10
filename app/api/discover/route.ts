@@ -54,7 +54,7 @@ function parseFeed(body:string,feedUrl:string):FeedItem[]{
   let url=tag(block,["link","guid"]);
   const atom=block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?\s*>/i);
   if(atom)url=atom[1];
-  return {title:tag(block,["title"]),description:tag(block,["description","summary","content:encoded","content"]).slice(0,5000),url:normalizeArticleUrl(url,feedUrl),publishedAt:tag(block,["pubDate","published","updated","dc:date"])||null};
+  return {title:tag(block,["title"]),description:tag(block,["description","summary","content:encoded","content"]),url:normalizeArticleUrl(url,feedUrl),publishedAt:tag(block,["pubDate","published","updated","dc:date"])||null};
  }).filter(x=>x.title&&x.url);
 }
 
@@ -95,34 +95,70 @@ const canScanSource = (source: Source) =>
  source.id === "src-156" ||
  (source.metadata?.production_enabled === true && source.metadata?.benchmark_run_id === BENCHMARK_ROLLOUT_RUN);
 
-export async function POST(req:Request){
- try{
-  const body=await req.json();
-  const ids=Array.isArray(body.ids)?body.ids.slice(0,12).filter((id:any)=>typeof id==="string"&&/^src-\d{3}$/.test(id)):[];
-  const runId=typeof body.runId==="string"&&/^[0-9a-f-]{36}$/i.test(body.runId)?body.runId:null;
-  if(!ids.length||!runId)return NextResponse.json({error:"لا يوجد أمر فحص معرّف لهذا المصدر."},{status:400});
-  const query=new URLSearchParams({select:"id,name,website,domain,metadata",id:"in.("+ids.join(",")+")"});
-  const sourceResponse=await cloudRequest("publisher_sources?"+query.toString());
-  const sources=(await cloudJson<Source[]>(sourceResponse)).filter(canScanSource);
-  if(!sources.length)return NextResponse.json({error:"هذا المصدر ليس ضمن قائمة المصادر المعتمدة للتشغيل."},{status:403});
-  const results=await Promise.all(sources.map(async(source)=>{
-   try{
-    const feed=source.id==="src-156"?await readConfiguredRss(source):await extractConfiguredSource(source);
-    const enrichedFeed={...feed,classificationMode:"title-keyword-dictionary",classificationNote:"التصنيف يعتمد حصريًا على عنوان الخبر ومطابقته لقاموس الكلمات.",items:feed.items.map((item:any)=>({...item,relevance:classifySaudiRelevance(item.title)}))};
-    return {id:source.id,name:source.name,website:source.website,status:"verified",connector:feed.format,feed:enrichedFeed,checkedAt:new Date().toISOString(),note:"تم جلب الأخبار وتصنيفها محليًا."};
-   }catch(error){
-    return {id:source.id,name:source.name,website:source.website,status:"unresolved",connector:null,feed:null,checkedAt:new Date().toISOString(),note:String(error)};
-   }
-  }));
-  const resultRows=results.map(result=>({scan_run_id:runId,source_id:result.id,status:result.status,connector:result.connector,feed:result.feed,checked_at:result.checkedAt,note:result.note}));
-  const stateRows=results.map(result=>({source_id:result.id,status:result.status,connector:result.connector,feed:result.feed,checked_at:result.checkedAt,note:result.note}));
-  const [savedResults,savedState]=await Promise.all([
-   cloudRequest("source_scan_results?on_conflict=scan_run_id,source_id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(resultRows)}),
-   cloudRequest("source_scan_state?on_conflict=source_id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(stateRows)})
+async function createSourceResult(source: Source) {
+  try {
+    const feed = source.id === "src-156" ? await readConfiguredRss(source) : await extractConfiguredSource(source);
+    const enrichedFeed = {
+      ...feed,
+      classificationMode: "title-keyword-dictionary",
+      classificationNote: "التصنيف يعتمد حصريًا على عنوان الخبر ومطابقته لقاموس الكلمات.",
+      items: feed.items.map((item: any) => ({ ...item, relevance: classifySaudiRelevance(item.title) }))
+    };
+    return { id: source.id, name: source.name, website: source.website, status: "verified", connector: feed.format, feed: enrichedFeed, checkedAt: new Date().toISOString(), note: "تم جلب الأخبار وتصنيفها محليًا." };
+  } catch (error) {
+    return { id: source.id, name: source.name, website: source.website, status: "unresolved", connector: null, feed: null, checkedAt: new Date().toISOString(), note: String(error) };
+  }
+}
+async function persistResults(results: Awaited<ReturnType<typeof createSourceResult>>[], runId: string) {
+  const resultRows = results.map(result => ({ scan_run_id: runId, source_id: result.id, status: result.status, connector: result.connector, feed: result.feed, checked_at: result.checkedAt, note: result.note }));
+  const stateRows = results.map(result => ({ source_id: result.id, status: result.status, connector: result.connector, feed: result.feed, checked_at: result.checkedAt, note: result.note }));
+  const [savedResults, savedState] = await Promise.all([
+    cloudRequest("source_scan_results?on_conflict=scan_run_id,source_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(resultRows) }),
+    cloudRequest("source_scan_state?on_conflict=source_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(stateRows) })
   ]);
-  await Promise.all([cloudJson<unknown>(savedResults),cloudJson<unknown>(savedState)]);
-  return NextResponse.json({checked:results.length,results});
- }catch(error){
-  return NextResponse.json({error:"تعذر حفظ نتائج الفحص السحابي",detail:String(error)},{status:503});
- }
+  await Promise.all([cloudJson<unknown>(savedResults), cloudJson<unknown>(savedState)]);
+}
+
+export async function POST(req: Request) {
+  try {
+    const body = await req.json();
+    const ids = Array.isArray(body.ids) ? body.ids.slice(0, 12).filter((id: any) => typeof id === "string" && /^src-\d{3}$/.test(id)) : [];
+    const runId = typeof body.runId === "string" && /^[0-9a-f-]{36}$/i.test(body.runId) ? body.runId : null;
+    if (!ids.length || !runId) return NextResponse.json({ error: "لا يوجد أمر فحص معرّف لهذا المصدر." }, { status: 400 });
+
+    const query = new URLSearchParams({ select: "id,name,website,domain,metadata", id: "in.(" + ids.join(",") + ")" });
+    const sourceResponse = await cloudRequest("publisher_sources?" + query.toString());
+    const sources = (await cloudJson<Source[]>(sourceResponse)).filter(canScanSource);
+    if (!sources.length) return NextResponse.json({ error: "هذا المصدر ليس ضمن قائمة المصادر المعتمدة للتشغيل." }, { status: 403 });
+
+    if (body.stream === true) {
+      const encoder = new TextEncoder();
+      const stream = new ReadableStream<Uint8Array>({
+        start(controller) {
+          void (async () => {
+            const results = await Promise.all(sources.map(async source => {
+              const result = await createSourceResult(source);
+              controller.enqueue(encoder.encode(JSON.stringify({ type: "source", result }) + "\n"));
+              return result;
+            }));
+            await persistResults(results, runId);
+            controller.enqueue(encoder.encode(JSON.stringify({ type: "complete", checked: results.length }) + "\n"));
+            controller.close();
+          })().catch(error => {
+            try {
+              controller.enqueue(encoder.encode(JSON.stringify({ type: "error", error: "تعذر حفظ نتائج الفحص السحابي", detail: String(error) }) + "\n"));
+              controller.close();
+            } catch {}
+          });
+        }
+      });
+      return new Response(stream, { headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no" } });
+    }
+
+    const results = await Promise.all(sources.map(createSourceResult));
+    await persistResults(results, runId);
+    return NextResponse.json({ checked: results.length, results });
+  } catch (error) {
+    return NextResponse.json({ error: "تعذر حفظ نتائج الفحص السحابي", detail: String(error) }, { status: 503 });
+  }
 }
