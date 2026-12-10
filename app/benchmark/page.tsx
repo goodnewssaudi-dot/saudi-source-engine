@@ -23,7 +23,7 @@ export default function BenchmarkPage() {
     if (hash.startsWith("#key=")) {
       const accessKey = decodeURIComponent(hash.slice(5));
       window.history.replaceState(null, "", window.location.pathname);
-      if (accessKey.length >= 20) void start(accessKey);
+      if (accessKey.length >= 20) { setToken(accessKey); void start(accessKey); }
     }
   }, []);
   async function start(accessKey = token) {
