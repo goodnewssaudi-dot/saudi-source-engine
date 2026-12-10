@@ -17,16 +17,12 @@ function Flag({ country }: { country: "sa" | "us" }) {
     );
   }
   return (
-    <svg className="clockFlag clockFlagUS" viewBox="0 0 36 24" role="img" aria-label="علم الولايات المتحدة الأمريكية">
-      <defs><clipPath id="usFlagClip"><rect x=".5" y=".5" width="35" height="23" rx="3"/></clipPath></defs>
-      <g clipPath="url(#usFlagClip)">
-        <rect width="36" height="24" fill="#fff"/>
-        {Array.from({length:7},(_,i)=><rect key={i} x="0" y={i*3.7} width="36" height="1.85" fill="#B22234"/>)}
-        <rect x=".5" y=".5" width="15.2" height="12.8" fill="#3C3B6E"/>
-        {Array.from({length:4},(_,row)=>Array.from({length:5},(_,col)=><circle key={row+"-"+col} cx={2+col*2.7+(row%2?1.2:0)} cy={2+row*2.8} r=".48" fill="#fff"/>))}
-      </g>
-      <rect x=".5" y=".5" width="35" height="23" rx="3" fill="none" stroke="#ffffff" strokeOpacity=".28"/>
-    </svg>
+    <img
+      className="clockFlag clockFlagUS"
+      src="https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_the_United_States_(official_proportions).svg"
+      alt="علم الولايات المتحدة الأمريكية"
+      draggable={false}
+    />
   );
 }
 
