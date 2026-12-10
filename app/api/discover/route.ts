@@ -35,7 +35,7 @@ export async function POST(req:Request){
   const results=await Promise.all(sources.map(async(source)=>{
    const origin=source.website;let discovered:any=null;
    const configuredFeed=typeof source.metadata?.feed_url==="string"?source.metadata.feed_url:null;
-   if(configuredFeed)discovered=await probe(configuredFeed,origin);
+   if(configuredFeed)discovered=await probe(configuredFeed.replace(/^http:/i,"https:"),origin);
    try{if(!discovered){const home=await request(origin,origin);if(home?.ok){const html=(await home.text()).slice(0,300000);const links=[...html.matchAll(/<link\b[^>]*>/gi)].map(m=>m[0]);for(const linkTag of links){if(!/alternate/i.test(linkTag)||!/(rss|atom|json)/i.test(linkTag))continue;const href=linkTag.match(/href\s*=\s*["']([^"']+)["']/i)?.[1];if(!href)continue;discovered=await probe(href,origin);if(discovered)break;}}}}catch{}
    if(!discovered){for(const path of ["/feed","/feed/","/rss","/rss.xml","/feed.xml","/atom.xml","/index.xml"]){discovered=await probe(new URL(path,origin).toString(),origin);if(discovered)break;}}
    return {id:source.id,name:source.name,website:source.website,status:discovered?"verified":"unresolved",connector:discovered?.format||null,feed:discovered,checkedAt:new Date().toISOString(),note:discovered?"Publisher feed responded and entries were parsed.":"No public RSS/Atom/JSON feed discovered in this pass."};
