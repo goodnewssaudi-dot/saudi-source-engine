@@ -45,12 +45,12 @@ function normalizeArticleUrl(raw:string,feedUrl:string):string{
 }
 function parseFeed(body:string,feedUrl:string):FeedItem[]{
  const json=(()=>{try{const j=JSON.parse(body);return j.version?.includes("jsonfeed")||Array.isArray(j.items)?j:null}catch{return null}})();
- if(json)return (json.items||[]).slice(0,500).map((x:any)=>({
-  title:String(x.title||"").trim(),description:String(x.summary||x.content_text||x.content_html||"").replace(/<[^>]*>/g," ").slice(0,5000),url:normalizeArticleUrl(String(x.url||x.external_url||""),feedUrl),
+ if(json)return (json.items||[]).map((x:any)=>({
+  title:String(x.title||"").trim(),description:String(x.summary||x.content_text||x.content_html||"").replace(/<[^>]*>/g," "),url:normalizeArticleUrl(String(x.url||x.external_url||""),feedUrl),
   publishedAt:x.date_published||x.date_modified||null
  })).filter((x:FeedItem)=>x.title&&x.url);
  const blocks=[...body.matchAll(/<(item|entry)\b[^>]*>([\s\S]*?)<[\/](?:item|entry)\s*>/gi)].map(m=>m[2]);
- return blocks.slice(0,500).map(block=>{
+ return blocks.map(block=>{
   let url=tag(block,["link","guid"]);
   const atom=block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?\s*>/i);
   if(atom)url=atom[1];
@@ -83,7 +83,7 @@ async function readConfiguredRss(source:Source){
  }
  if(!response)throw new Error("RSS HTTP "+(lastStatus||"unavailable")+" after feed endpoint retries");
  const rawBody=await response.text();
- const body=rawBody.slice(0,2000000);
+ const body=rawBody;
  const isXml=/<(?:rss|feed|rdf:RDF)(?:\s|>)/i.test(body);
  const json=(()=>{try{const j=JSON.parse(body);return j.version?.includes("jsonfeed")||Array.isArray(j.items)}catch{return false}})();
  if(!isXml&&!json)throw new Error("الاستجابة ليست RSS/Atom/JSON Feed");
