@@ -130,22 +130,22 @@ function isArticlePath(url: string): boolean {
   } catch { return false; }
 }
 function articleSignal(html: string): boolean {
-  const metas = [...html.matchAll(/<meta\\b[^>]*>/gi)].map(m => m[0]);
+  const metas = [...html.matchAll(/<meta\b[^>]*>/gi)].map(m => m[0]);
   const metaArticle = metas.some(m => {
     const key = (attr(m, "property") || attr(m, "name") || attr(m, "itemprop")).toLowerCase();
     const value = attr(m, "content").toLowerCase();
     return (key === "og:type" && /article|news/.test(value)) ||
-      key === "article:published_time" || key === "datepublished" || key === "datepublished";
+      key === "article:published_time" || key === "datepublished";
   });
-  const jsonLd = [...html.matchAll(/<script[^>]*type=["']application\\/ld\\+json["'][^>]*>([\\s\\S]*?)<\\/script>/gi)]
-    .some(m => /"@type"\\s*:\\s*"(?:NewsArticle|Article|ReportageNewsArticle|AnalysisNewsArticle|OpinionNewsArticle)"/i.test(m[1]) &&
-      /"datePublished"\\s*:/i.test(m[1]));
-  const articleTime = /<article\\b/i.test(html) && /<time\\b[^>]*datetime=/i.test(html);
-  const publishedMeta = metas.some(m => /article:published_time|datepublished|datepublished/i.test((attr(m, "property") || attr(m, "name") || attr(m, "itemprop")).toLowerCase()));
+  const jsonLd = [...html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
+    .some(m => /"@type"\s*:\s*"(?:NewsArticle|Article|ReportageNewsArticle|AnalysisNewsArticle|OpinionNewsArticle)"/i.test(m[1]) &&
+      /"datePublished"\s*:/i.test(m[1]));
+  const articleTime = /<article\b/i.test(html) && /<time\b[^>]*datetime=/i.test(html);
+  const publishedMeta = metas.some(m => /article:published_time|datepublished/i.test((attr(m, "property") || attr(m, "name") || attr(m, "itemprop")).toLowerCase()));
   return metaArticle || jsonLd || articleTime || publishedMeta;
 }
 function titleSimilarity(a: string, b: string): number {
-  const words = (s: string) => new Set(s.toLocaleLowerCase().normalize("NFKC").replace(/[^\\p{L}\\p{N}]+/gu, " ").split(/\\s+/).filter(x => x.length > 2));
+  const words = (s: string) => new Set(s.toLocaleLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu, " ").split(/\s+/).filter(x => x.length > 2));
   const left = words(a), right = words(b);
   if (!left.size || !right.size) return 0;
   let common = 0;
@@ -153,7 +153,7 @@ function titleSimilarity(a: string, b: string): number {
   return common / Math.min(left.size, right.size);
 }
 function articleFromPage(page: FetchResult, fallbackTitle = ""): Article | null {
-  if (!page.ok || !/^text\\/html|application\\/xhtml/i.test(page.contentType) || !isArticlePath(page.url) || !articleSignal(page.text)) return null;
+  if (!page.ok || !/^text\/html|application\/xhtml/i.test(page.contentType) || !isArticlePath(page.url) || !articleSignal(page.text)) return null;
   const title = titleFromHtml(page.text);
   if (!title || (fallbackTitle && titleSimilarity(title, fallbackTitle) < 0.35)) return null;
   return { title: fallbackTitle || title, url: page.url, publishedAt: publishedFromHtml(page.text) };
