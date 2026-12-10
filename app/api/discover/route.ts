@@ -67,11 +67,12 @@ async function readAsharqAlAwsatRss(source:Source){
   redirect:"follow",signal:AbortSignal.timeout(10000),cache:"no-store"
  });
  if(!response.ok)throw new Error("RSS HTTP "+response.status);
- const body=(await response.text()).slice(0,500000);
+ const rawBody=await response.text();
+ const body=rawBody.slice(0,2000000);
  const isXml=/<(?:rss|feed|rdf:RDF)(?:\s|>)/i.test(body);
  const json=(()=>{try{const j=JSON.parse(body);return j.version?.includes("jsonfeed")||Array.isArray(j.items)}catch{return false}})();
  if(!isXml&&!json)throw new Error("الاستجابة ليست RSS/Atom/JSON Feed");
- return {url:feedUrl,httpStatus:response.status,contentType:response.headers.get("content-type")||"",format:json?"json":"xml",items:parseFeed(body,feedUrl)};
+ return {url:feedUrl,httpStatus:response.status,contentType:response.headers.get("content-type")||"",format:json?"json":"xml",responseChars:rawBody.length,responseTruncated:rawBody.length>body.length,items:parseFeed(body,feedUrl)};
 }
 
 // Each publisher gets one explicit command. Add the next publisher here when its command is defined.
