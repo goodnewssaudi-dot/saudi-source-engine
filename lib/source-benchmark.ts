@@ -354,46 +354,51 @@ export async function extractConfiguredSource(source: Source) {
     format = response.contentType.toLowerCase().includes("json") ? "json" : "xml";
   } else if (method === "JSON / API") {
     format = "json";
-    try {
-      const data = JSON.parse(response.text);
-      const rows = Array.isArray(data) ? data : Array.isArray(data.items) ? data.items : Array.isArray(data.data) ? data.data : [];
-      items = uniqueArticles(rows.map((row: any) => ({
-        title: decode(typeof row.title === "string" ? row.title : row.title?.rendered || row.attributes?.title || ""),
-        url: safeUrl(row.link || row.url || row.attributes?.path?.alias || row.attributes?.url || "", source.website) || "",
-        publishedAt: row.date || row.date_gmt || row.date_published || row.date_modified || row.attributes?.created || null
-      }))).filter(item => isArticlePath(item.url));
-    } catch {
-      throw new Error("استجابة JSON غير قابلة للتحليل.");
-    }
+    items = await collectPaginated(response, source.website, page => {
+      try {
+        const data = JSON.parse(page.text);
+        const rows = Array.isArray(data) ? data : Array.isArray(data.items) ? data.items : Array.isArray(data.data) ? data.data : [];
+        return uniqueArticles(rows.map((row: any) => ({
+          title: decode(typeof row.title === "string" ? row.title : row.title?.rendered || row.attributes?.title || ""),
+          url: safeUrl(row.link || row.url || row.attributes?.path?.alias || row.attributes?.url || "", source.website) || "",
+          publishedAt: row.date || row.date_gmt || row.date_published || row.date_modified || row.attributes?.created || null
+        }))).filter(item => isArticlePath(item.url));
+      } catch { return []; }
+    });
+    if (!items.length) throw new Error("استجابة JSON لم تتضمن مقالات قابلة للاستخراج.");
   } else if (method === "Sitemap XML") {
-    const sitemapResponses: FetchResult[] = [response];
-    const firstLocations = [...response.text.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/gi)]
-      .map(match => safeUrl(decode(match[1]), source.website))
-      .filter((value): value is string => Boolean(value));
-    if (/<sitemapindex\b/i.test(response.text)) {
-      const children = await Promise.all(firstLocations.map(url => get(url, source.website)));
-      sitemapResponses.push(...children.filter(child => child.ok));
-    }
+    const visited = new Set<string>();
+    const queue: FetchResult[] = [response];
     const sitemapEntries: Article[] = [];
-    for (const sitemap of sitemapResponses) {
-      for (const match of sitemap.text.matchAll(/<url\b[^>]*>([\s\S]*?)<\/url>/gi)) {
+    while (queue.length) {
+      const sitemap = queue.shift()!;
+      if (!sitemap.ok || visited.has(sitemap.url)) continue;
+      visited.add(sitemap.url);
+      if (/<sitemapindex\\b/i.test(sitemap.text)) {
+        const childUrls = [...sitemap.text.matchAll(/<sitemap\\b[^>]*>[\\s\\S]*?<loc>\\s*([\\s\\S]*?)\\s*<\\/loc>[\\s\\S]*?<\\/sitemap>/gi)]
+          .map(match => safeUrl(decode(match[1]), source.website))
+          .filter((value): value is string => Boolean(value) && !visited.has(value));
+        const children = await Promise.all(childUrls.map(url => get(url, source.website)));
+        queue.push(...children.filter(child => child.ok));
+        continue;
+      }
+      for (const match of sitemap.text.matchAll(/<url\\b[^>]*>([\\s\\S]*?)<\\/url>/gi)) {
         const block = match[1];
-        const rawUrl = (block.match(/<loc>\s*([\s\S]*?)\s*<\/loc>/i) || [,""])[1];
+        const rawUrl = (block.match(/<loc>\\s*([\\s\\S]*?)\\s*<\\/loc>/i) || [,""])[1];
         const url = safeUrl(decode(rawUrl), source.website);
         if (!url || !isArticlePath(url)) continue;
-        const rawTitle = (block.match(/<(?:news:title|title)>\s*([\s\S]*?)\s*<\/(?:news:title|title)>/i) || [,""])[1];
-        const rawDate = (block.match(/<(?:news:publication_date|lastmod)>\s*([\s\S]*?)\s*<\/(?:news:publication_date|lastmod)>/i) || [,""])[1];
-        const title = decode(rawTitle);
-        if (title) sitemapEntries.push({ title, url, publishedAt: rawDate ? decode(rawDate) : null });
-        else sitemapEntries.push({ title: "", url, publishedAt: rawDate ? decode(rawDate) : null });
+        const rawTitle = (block.match(/<(?:news:title|title)>\\s*([\\s\\S]*?)\\s*<\\/(?:news:title|title)>/i) || [,""])[1];
+        const rawDate = (block.match(/<(?:news:publication_date|lastmod)>\\s*([\\s\\S]*?)\\s*<\\/(?:news:publication_date|lastmod)>/i) || [,""])[1];
+        sitemapEntries.push({ title: decode(rawTitle), url, publishedAt: rawDate ? decode(rawDate) : null });
       }
     }
     items = uniqueArticles(sitemapEntries.filter(item => item.title.length >= 6));
-    if (items.length < 2) {
-      const urls = [...new Set(sitemapEntries.map(item => item.url))].slice(0, 4);
-      const pages = await Promise.all(urls.map(url => get(url, source.website)));
-      items = uniqueArticles(pages.map(page => articleFromPage(page)).filter((item): item is Article => Boolean(item)));
+    const missingTitles = uniqueArticles(sitemapEntries.filter(item => item.title.length < 6));
+    for (let i = 0; i < missingTitles.length; i += 12) {
+      const pages = await Promise.all(missingTitles.slice(i, i + 12).map(item => get(item.url, source.website)));
+      items.push(...pages.map(page => articleFromPage(page)).filter((item): item is Article => Boolean(item)));
     }
+    items = uniqueArticles(items);
     format = "xml";
   } else if (method === "HTML parsing" || method === "Category / Archive") {
     items = await collectPaginated(response, source.website, page =>
