@@ -6,7 +6,7 @@ export const maxDuration=20;
 export const dynamic="force-dynamic";
 
 type Source={id:string;name:string;website:string;metadata?:{feed_url?:string;feed_format?:string;feed_scope?:string}};
-type FeedItem={title:string;url:string;publishedAt:string|null};
+type FeedItem={title:string;description:string;url:string;publishedAt:string|null};
 
 const samePublisher=(host:string,originHost:string)=>{
  const base=(h:string)=>h.toLowerCase().replace(/^www\./,"");
@@ -44,7 +44,7 @@ function normalizeArticleUrl(raw:string,feedUrl:string):string{
 function parseFeed(body:string,feedUrl:string):FeedItem[]{
  const json=(()=>{try{const j=JSON.parse(body);return j.version?.includes("jsonfeed")||Array.isArray(j.items)?j:null}catch{return null}})();
  if(json)return (json.items||[]).slice(0,500).map((x:any)=>({
-  title:String(x.title||"").trim(),url:normalizeArticleUrl(String(x.url||x.external_url||""),feedUrl),
+  title:String(x.title||"").trim(),description:String(x.summary||x.content_text||x.content_html||"").replace(/<[^>]*>/g," ").slice(0,5000),url:normalizeArticleUrl(String(x.url||x.external_url||""),feedUrl),
   publishedAt:x.date_published||x.date_modified||null
  })).filter((x:FeedItem)=>x.title&&x.url);
  const blocks=[...body.matchAll(/<(item|entry)\b[^>]*>([\s\S]*?)<[\/](?:item|entry)\s*>/gi)].map(m=>m[2]);
@@ -52,7 +52,7 @@ function parseFeed(body:string,feedUrl:string):FeedItem[]{
   let url=tag(block,["link","guid"]);
   const atom=block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?\s*>/i);
   if(atom)url=atom[1];
-  return {title:tag(block,["title"]),url:normalizeArticleUrl(url,feedUrl),publishedAt:tag(block,["pubDate","published","updated","dc:date"])||null};
+  return {title:tag(block,["title"]),description:tag(block,["description","summary","content:encoded","content"]).slice(0,5000),url:normalizeArticleUrl(url,feedUrl),publishedAt:tag(block,["pubDate","published","updated","dc:date"])||null};
  }).filter(x=>x.title&&x.url);
 }
 
