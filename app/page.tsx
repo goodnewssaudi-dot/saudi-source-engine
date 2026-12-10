@@ -30,7 +30,7 @@ export default function Home(){
    const data=await response.json();
    if(!response.ok)throw new Error(data.error||"تعذر حذف الأخبار");
    setResults({});
-   setMessage(`حُذفت الأخبار من التخزين السحابي (${data.deleted||0})`);
+   setMessage(`حُذفت الأخبار من السحابة: ${data.deletedState||0} حالة و${data.deletedHistory||0} سجلًا`);
   }catch{
    setMessage("تعذر حذف الأخبار من التخزين السحابي؛ لم تُحذف من الواجهة");
   }finally{
