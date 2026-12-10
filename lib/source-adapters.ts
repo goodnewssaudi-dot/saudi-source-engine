@@ -254,11 +254,11 @@ async function readSitemap(source: Source) {
   const sitemapUrls = [...root.text.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/gi)].map(match => normalizeArticleUrl(decode(match[1]), root.url, source)).filter(Boolean);
   let articleUrls: string[] = [];
   if (/<sitemapindex\b/i.test(root.text)) {
-    for (let i = 0; i < sitemapUrls.length && i < 6; i += 1) {
-      try {
-        const child = await fetchPublisher(sitemapUrls[i], source);
-        articleUrls.push(...[...child.text.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/gi)].map(match => normalizeArticleUrl(decode(match[1]), child.url, source)).filter(url => url && isArticleUrl(url, source)));
-      } catch { /* continue with remaining sitemap shards */ }
+    const children = await Promise.all(sitemapUrls.slice(0, 20).map(async url => {
+      try { return await fetchPublisher(url, source); } catch { return null; }
+    }));
+    for (const child of children) if (child) {
+      articleUrls.push(...[...child.text.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/gi)].map(match => normalizeArticleUrl(decode(match[1]), child.url, source)).filter(url => url && isArticleUrl(url, source)));
     }
   } else {
     articleUrls = sitemapUrls.filter(url => isArticleUrl(url, source));
