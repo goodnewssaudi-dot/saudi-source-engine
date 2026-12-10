@@ -43,12 +43,12 @@ function normalizeArticleUrl(raw:string,feedUrl:string):string{
 }
 function parseFeed(body:string,feedUrl:string):FeedItem[]{
  const json=(()=>{try{const j=JSON.parse(body);return j.version?.includes("jsonfeed")||Array.isArray(j.items)?j:null}catch{return null}})();
- if(json)return (json.items||[]).slice(0,250).map((x:any)=>({
+ if(json)return (json.items||[]).slice(0,500).map((x:any)=>({
   title:String(x.title||"").trim(),url:normalizeArticleUrl(String(x.url||x.external_url||""),feedUrl),
   publishedAt:x.date_published||x.date_modified||null
  })).filter((x:FeedItem)=>x.title&&x.url);
  const blocks=[...body.matchAll(/<(item|entry)\b[^>]*>([\s\S]*?)<[\/](?:item|entry)\s*>/gi)].map(m=>m[2]);
- return blocks.slice(0,250).map(block=>{
+ return blocks.slice(0,500).map(block=>{
   let url=tag(block,["link","guid"]);
   const atom=block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?\s*>/i);
   if(atom)url=atom[1];
