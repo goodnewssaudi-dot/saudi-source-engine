@@ -161,8 +161,10 @@ function articleFromPage(page: FetchResult, fallbackTitle = ""): Article | null 
 function isCategoryLink(item: Article): boolean {
   return /(news|latest|world|business|econom|politic|saudi|middle-east|الاخبار|الأخبار|اقتصاد|سياس|السعودي|عاجل|section|category)/i.test(item.url + " " + item.title);
 }
-async function homepage(source: Source): Promise<FetchResult> {
-  return get(source.website, source.website);
+async function homepage(source: Source, useConfiguredEndpoint = false): Promise<FetchResult> {
+  const configured = typeof source.metadata?.extract_endpoint === "string" ? source.metadata.extract_endpoint : "";
+  const endpoint = useConfiguredEndpoint && configured ? configured : source.website;
+  return get(endpoint, source.website);
 }
 function result(items: Article[], attempts: number, error?: string, config?: { endpoint: string; format: string }): MethodResult {
   const clean = uniqueArticles(items).slice(0, 8);
@@ -190,7 +192,9 @@ async function testRss(source: Source): Promise<MethodResult> {
 }
 async function testJsonApi(source: Source): Promise<MethodResult> {
   const origin = new URL(source.website).origin;
+  const configured = typeof source.metadata?.extract_endpoint === "string" ? source.metadata.extract_endpoint : "";
   const candidates = [
+    ...(configured ? [configured] : []),
     "/wp-json/wp/v2/posts?per_page=8&_fields=link,date,title",
     "/jsonapi/node/article?page%5Blimit%5D=8",
     "/feed.json"
@@ -220,6 +224,8 @@ async function testSitemap(source: Source): Promise<MethodResult> {
   const origin = new URL(source.website).origin;
   const [robots, standard] = await Promise.all([get(new URL("/robots.txt", origin).toString(), origin), get(new URL("/sitemap.xml", origin).toString(), origin)]);
   const sitemapUrls = new Set<string>([new URL("/sitemap.xml", origin).toString(), new URL("/sitemap_index.xml", origin).toString(), new URL("/news-sitemap.xml", origin).toString()]);
+  const configured = typeof source.metadata?.extract_endpoint === "string" ? safeUrl(source.metadata.extract_endpoint, origin) : null;
+  if (configured) sitemapUrls.add(configured);
   if (robots.ok) for (const m of robots.text.matchAll(/^sitemap:\s*(\S+)/gim)) {
     const u = safeUrl(m[1], origin); if (u) sitemapUrls.add(u);
   }
@@ -237,16 +243,16 @@ async function testSitemap(source: Source): Promise<MethodResult> {
   return result(articles, 2 + responses.length + pages.length, unique.length ? "لم يمكن التحقق من صفحات مقالات داخل خريطة الموقع" : "لم تُعثر على Sitemap صالح", articles.length && chosenSitemap ? { endpoint: chosenSitemap.url, format: "xml" } : undefined);
 }
 async function testHtml(source: Source): Promise<MethodResult> {
-  const home = await homepage(source);
-  if (!home.ok) return result([], 1, home.error || "تعذر فتح الصفحة الرئيسية");
+  const home = await homepage(source, true);
+  if (!home.ok) return result([], 1, home.error || "تعذر فتح الصفحة المحددة");
   const links = linksFromHtml(home.text, home.url).filter(x => isArticlePath(x.url)).slice(0, 8);
   const pages = await Promise.all(links.slice(0, 5).map(x => get(x.url, source.website)));
   const articles = pages.map((page, i) => articleFromPage(page, links[i]?.title || "")).filter((x): x is Article => Boolean(x));
   return result(articles, 1 + pages.length, "لم يمكن استخراج صفحات مقالات فعلية من HTML", articles.length ? { endpoint: home.url, format: "html" } : undefined);
 }
 async function testCategory(source: Source): Promise<MethodResult> {
-  const home = await homepage(source);
-  if (!home.ok) return result([], 1, home.error || "تعذر فتح الصفحة الرئيسية");
+  const home = await homepage(source, true);
+  if (!home.ok) return result([], 1, home.error || "تعذر فتح الصفحة المحددة");
   const origin = new URL(source.website).origin;
   const found = linksFromHtml(home.text, home.url).filter(isCategoryLink).map(x => x.url);
   const common = ["/news", "/latest", "/world", "/business", "/category/news", "/section/news"].map(x => new URL(x, origin).toString());
@@ -266,10 +272,10 @@ async function verifySamples(source: Source, samples: Article[]): Promise<{ pass
     const valid = pages.filter(page => articleFromPage(page, sample.title)).length;
     return { sample, valid, passed: valid === 2 };
   }));
-  const verifiedSamples = tested.filter(x => x.passed).slice(0, 2).map(x => x.sample);
+  const verifiedSamples = tested.filter(x => x.passed).map(x => x.sample);
   for (const item of tested) if (!item.passed) errors.push("استُبعد رابط لم يجتز التحقق المزدوج: " + item.sample.url);
-  const passed = verifiedSamples.length === 2;
-  return { passed, checked: passed ? 4 : tested.length * 2, valid: passed ? 4 : tested.reduce((sum, x) => sum + x.valid, 0), errors, verifiedSamples };
+  const passed = verifiedSamples.length >= 2;
+  return { passed, checked: tested.length * 2, valid: tested.reduce((sum, x) => sum + x.valid, 0), errors, verifiedSamples };
 }
 export async function benchmarkSource(source: Source) {
   const methods = await Promise.all([
@@ -292,5 +298,45 @@ export async function benchmarkSource(source: Source) {
     qualityPercent: verification.checked ? Math.round(verification.valid / verification.checked * 100) : 0,
     checkedAt: new Date().toISOString(),
     note: passed ? "اجتاز التحقق: طريقة استخراج واحدة على الأقل أخرجت عينتين موثقتين بنسبة سلامة 100%." : "لم يجتز جميع شروط القبول الصارمة."
+  };
+}
+
+
+export async function extractConfiguredSource(source: Source) {
+  const method = String(source.metadata?.extract_method || source.metadata?.extractor_method || "");
+  let extracted: MethodResult;
+  if (method === "RSS / Atom") extracted = await testRss(source);
+  else if (method === "JSON / API") extracted = await testJsonApi(source);
+  else if (method === "Sitemap XML") extracted = await testSitemap(source);
+  else if (method === "HTML parsing") extracted = await testHtml(source);
+  else if (method === "Category / Archive") extracted = await testCategory(source);
+  else throw new Error("لم تُحدد طريقة استخراج معتمدة لهذا المصدر.");
+  if (!extracted.ok || !extracted.config || extracted.samples.length < 2) {
+    throw new Error(extracted.error || "تعذر استخراج عينات صالحة بالطريقة المحددة.");
+  }
+  const verification = await verifySamples(source, extracted.samples);
+  if (!verification.passed || verification.verifiedSamples.length < 2) {
+    throw new Error("فشل التحقق المزدوج من صفحات المقالات: " + verification.valid + "/" + verification.checked);
+  }
+  const format = extracted.config.format;
+  return {
+    url: extracted.config.endpoint,
+    httpStatus: 200,
+    contentType: format === "json" ? "application/json" : format === "html" ? "text/html" : "application/xml",
+    format,
+    method,
+    responseChars: 0,
+    responseTruncated: false,
+    verification: {
+      checked: verification.checked,
+      valid: verification.valid,
+      qualityPercent: verification.checked ? Math.round(verification.valid / verification.checked * 100) : 0
+    },
+    items: verification.verifiedSamples.map(item => ({
+      title: item.title,
+      description: "",
+      url: item.url,
+      publishedAt: item.publishedAt
+    }))
   };
 }
