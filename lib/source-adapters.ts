@@ -111,7 +111,7 @@ function isArticleUrl(raw: string, source: Source): boolean {
     const path = url.pathname.toLowerCase();
     if (path === "/" || /\.(jpg|jpeg|png|gif|webp|pdf|xml|css|js|svg)$/i.test(path)) return false;
     if (/\/(category|categories|tag|tags|author|authors|topic|topics|collection|collections|hot-topics|section|sections|archive|archives|subscribe|subscription|search|about|contact|privacy|terms)(\/|$)/i.test(path)) return false;
-    if (/\/news\/search(\/|$)/i.test(path)) return false;
+    if (/\/(news\/search|list|lists|feed|feeds|latest|home)(\/|$)/i.test(path)) return false;
     return path.split("/").filter(Boolean).length >= 2 || path.split("/").filter(Boolean).at(-1)!.length >= 14;
   } catch { return false; }
 }
