@@ -42,7 +42,7 @@ async function get(url: string, origin: string): Promise<FetchResult> {
     const contentType = response.headers.get("content-type") || "";
     const text = await response.text();
     const linkHeader = response.headers.get("link") || "";
-    const nextMatch = linkHeader.match(/<([^>]+)>;\\s*rel=(?:next|"next")/i);
+    const nextMatch = linkHeader.match(/<([^>]+)>;\s*rel=(?:next|"next")/i);
     return { ok: response.ok, status: response.status, url: finalUrl, text, contentType, nextUrl: nextMatch?.[1] ? safeUrl(nextMatch[1], origin) || undefined : undefined, error: response.ok ? undefined : "HTTP " + response.status };
   } catch (error) {
     return { ok: false, status: 0, url: safe, text: "", contentType: "", error: error instanceof Error ? error.message : "Network error" };
@@ -105,7 +105,7 @@ function uniqueArticles(items: Article[]): Article[] {
 
 function paginationNext(page: FetchResult): string | null {
   if (page.nextUrl) return page.nextUrl;
-  const linkTag = [...page.text.matchAll(/<(?:a|link)\\b[^>]*>/gi)].map(match => match[0]).find(value => /rel=(?:next|"next")/i.test(value));
+  const linkTag = [...page.text.matchAll(/<(?:a|link)\b[^>]*>/gi)].map(match => match[0]).find(value => /rel=(?:next|"next")/i.test(value));
   if (linkTag) {
     const href = attr(linkTag, "href");
     if (href) return safeUrl(href, page.url);
@@ -374,21 +374,21 @@ export async function extractConfiguredSource(source: Source) {
       const sitemap = queue.shift()!;
       if (!sitemap.ok || visited.has(sitemap.url)) continue;
       visited.add(sitemap.url);
-      if (/<sitemapindex\\b/i.test(sitemap.text)) {
-        const childUrls = [...sitemap.text.matchAll(/<sitemap\\b[^>]*>[\\s\\S]*?<loc>\\s*([\\s\\S]*?)\\s*<\\/loc>[\\s\\S]*?<\\/sitemap>/gi)]
+      if (/<sitemapindex\b/i.test(sitemap.text)) {
+        const childUrls = [...sitemap.text.matchAll(/<sitemap\b[^>]*>[\s\S]*?<loc>\s*([\s\S]*?)\s*<\/loc>[\s\S]*?<\/sitemap>/gi)]
           .map(match => safeUrl(decode(match[1]), source.website))
           .filter((value): value is string => Boolean(value) && !visited.has(value));
         const children = await Promise.all(childUrls.map(url => get(url, source.website)));
         queue.push(...children.filter(child => child.ok));
         continue;
       }
-      for (const match of sitemap.text.matchAll(/<url\\b[^>]*>([\\s\\S]*?)<\\/url>/gi)) {
+      for (const match of sitemap.text.matchAll(/<url\b[^>]*>([\s\S]*?)<\/url>/gi)) {
         const block = match[1];
-        const rawUrl = (block.match(/<loc>\\s*([\\s\\S]*?)\\s*<\\/loc>/i) || [,""])[1];
+        const rawUrl = (block.match(/<loc>\s*([\s\S]*?)\s*<\/loc>/i) || [,""])[1];
         const url = safeUrl(decode(rawUrl), source.website);
         if (!url || !isArticlePath(url)) continue;
-        const rawTitle = (block.match(/<(?:news:title|title)>\\s*([\\s\\S]*?)\\s*<\\/(?:news:title|title)>/i) || [,""])[1];
-        const rawDate = (block.match(/<(?:news:publication_date|lastmod)>\\s*([\\s\\S]*?)\\s*<\\/(?:news:publication_date|lastmod)>/i) || [,""])[1];
+        const rawTitle = (block.match(/<(?:news:title|title)>\s*([\s\S]*?)\s*<\/(?:news:title|title)>/i) || [,""])[1];
+        const rawDate = (block.match(/<(?:news:publication_date|lastmod)>\s*([\s\S]*?)\s*<\/(?:news:publication_date|lastmod)>/i) || [,""])[1];
         sitemapEntries.push({ title: decode(rawTitle), url, publishedAt: rawDate ? decode(rawDate) : null });
       }
     }
