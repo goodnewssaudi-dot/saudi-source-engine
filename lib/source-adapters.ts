@@ -112,7 +112,7 @@ function isArticleUrl(raw: string, source: Source): boolean {
     if (path === "/" || /\.(jpg|jpeg|png|gif|webp|pdf|xml|css|js|svg)$/i.test(path)) return false;
     if (/\/(category|categories|tag|tags|author|authors|topic|topics|collection|collections|hot-topics|section|sections|archive|archives|subscribe|subscription|search|about|contact|privacy|terms)(\/|$)/i.test(path)) return false;
     if (/\/(news\/search|list|lists|feed|feeds|latest|home|thema|audio|podcast|podcasts|video|videos|event|events|newsletter|newsletters|catalog|promotion|prime|opinion|financial|guide|directory)(\/|$)/i.test(path)) return false;
-    if (/\/(et-awards|maison-et-jardin|f-art-de-vivre|economie\/(?:entreprises|international|economie-social|patrimoine))(\/|$)/i.test(path)) return false;
+    if (/\/(et-awards|maison-et-jardin|f-art-de-vivre|rechner|calculator|tools|economie\/(?:entreprises|international|economie-social|patrimoine))(\/|$)/i.test(path)) return false;
     if (/\/international\/[^/]+\/?$/i.test(path) || /\/opinion\/[^/]+\/?$/i.test(path)) return false;
     return path.split("/").filter(Boolean).length >= 2 || path.split("/").filter(Boolean).at(-1)!.length >= 14;
   } catch { return false; }
