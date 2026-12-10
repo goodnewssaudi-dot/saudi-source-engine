@@ -16,6 +16,14 @@ export async function GET(req:Request){
  try{
   const url=new URL(req.url);const bucket=url.searchParams.get("bucket")||"site-assets";
   if(!allowedBuckets.has(bucket))return storageError("Unknown storage bucket.");
+  const requestedPath=url.searchParams.get("path");
+  if(requestedPath){
+   const path=safePath(requestedPath);if(!path)return storageError("A valid file path is required.");
+   const download=await cloudStorageRequest(`object/authenticated/${bucket}/${encodedPath(path)}`);
+   if(!download.ok){const detail=await download.text();return NextResponse.json({error:"Cloud download failed",detail:detail.slice(0,500)},{status:download.status});}
+   const headers=new Headers();headers.set("content-type",download.headers.get("content-type")||"application/octet-stream");headers.set("cache-control","private, no-store");headers.set("content-disposition",`attachment; filename*=UTF-8''${encodeURIComponent(path.split("/").pop()||"file")}`);
+   return new Response(download.body,{status:200,headers});
+  }
   const prefix=url.searchParams.get("prefix")||"";
   const response=await cloudStorageRequest(`object/list/${bucket}`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({prefix,limit:100,offset:0,sortBy:{column:"name",order:"asc"}})});
   const text=await response.text();
