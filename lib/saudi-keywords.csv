@@ -1,4 +1,4 @@
-﻿keyword,category,language,entity,strength,source
+keyword,category,language,entity,strength,source
 Saudi Aramco,listed_company,en,Saudi Aramco,strong,Market-cap ranking; checked 2026-12-09
 أرامكو السعودية,listed_company,ar,Saudi Aramco,strong,Market-cap ranking; checked 2026-12-09
 Saudi Arabian Oil Company,listed_company,en,Saudi Aramco,strong,Market-cap ranking; checked 2026-12-09
@@ -1937,3 +1937,22 @@ Prince Turki bin Mohammed bin Fahd,saudi_person,en,Turki bin Mohammed bin Fahd,s
 الأمير نواف بن فيصل,saudi_person,ar,نواف بن فيصل,strong,Saudi royal/public figure name; curated addition
 Nawaf bin Faisal,saudi_person,en,Nawaf bin Faisal,strong,Saudi royal/public figure name; curated addition
 Prince Nawaf bin Faisal,saudi_person,en,Nawaf bin Faisal,strong,Saudi royal/public figure name; curated addition
+عبد العزيز بن سلمان,royal_person,ar,Abdulaziz bin Salman,strong,Saudi royal/public figure
+محمد بن نايف,royal_person,ar,Mohammed bin Nayef,strong,Saudi royal/public figure
+الأمير محمد بن نايف,royal_person,ar,Mohammed bin Nayef,strong,Saudi royal/public figure
+متعب بن عبدالله,royal_person,ar,Mutaib bin Abdullah,strong,Saudi royal/public figure
+الأمير متعب بن عبدالله,royal_person,ar,Mutaib bin Abdullah,strong,Saudi royal/public figure
+فيصل بن بندر,royal_person,ar,Faisal bin Bandar,strong,Saudi royal/public figure
+الأمير فيصل بن بندر,royal_person,ar,Faisal bin Bandar,strong,Saudi royal/public figure
+مقرن بن عبدالعزيز,royal_person,ar,Muqrin bin Abdulaziz,strong,Saudi royal/public figure
+الأمير مقرن بن عبدالعزيز,royal_person,ar,Muqrin bin Abdulaziz,strong,Saudi royal/public figure
+أحمد بن عبدالعزيز,royal_person,ar,Ahmed bin Abdulaziz,strong,Saudi royal/public figure
+الأمير أحمد بن عبدالعزيز,royal_person,ar,Ahmed bin Abdulaziz,strong,Saudi royal/public figure
+Turki Al Faisal,royal_person_alias,en,Turki Al Faisal,strong,Saudi royal/public figure
+Prince Turki Al Faisal,royal_person_alias,en,Turki Al Faisal,strong,Saudi royal/public figure
+Mohammed bin Nayef,royal_person_alias,en,Mohammed bin Nayef,strong,Saudi royal/public figure
+Mutaib bin Abdullah,royal_person_alias,en,Mutaib bin Abdullah,strong,Saudi royal/public figure
+Abdulaziz bin Turki Al Faisal,royal_person_alias,en,Abdulaziz bin Turki Al Faisal,strong,Saudi royal/public figure
+Faisal bin Bandar,royal_person_alias,en,Faisal bin Bandar,strong,Saudi royal/public figure
+Muqrin bin Abdulaziz,royal_person_alias,en,Muqrin bin Abdulaziz,strong,Saudi royal/public figure
+Ahmed bin Abdulaziz,royal_person_alias,en,Ahmed bin Abdulaziz,strong,Saudi royal/public figure
