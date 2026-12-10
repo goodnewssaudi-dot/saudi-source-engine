@@ -17,7 +17,7 @@ export async function GET(req:Request){
   const url=new URL(req.url);const bucket=url.searchParams.get("bucket")||"site-assets";
   if(!allowedBuckets.has(bucket))return storageError("Unknown storage bucket.");
   const prefix=url.searchParams.get("prefix")||"";
-  const response=await cloudStorageRequest(\`object/list/\${bucket}\`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({prefix,limit:100,offset:0,sortBy:{column:"name",order:"asc"}})});
+  const response=await cloudStorageRequest(`object/list/${bucket}`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({prefix,limit:100,offset:0,sortBy:{column:"name",order:"asc"}})});
   const text=await response.text();
   if(!response.ok)return NextResponse.json({error:"Cloud file listing failed",detail:text.slice(0,500)},{status:response.status});
   return NextResponse.json({bucket,files:text?JSON.parse(text):[]});
@@ -31,7 +31,7 @@ export async function POST(req:Request){
   if(!(file instanceof File))return storageError("A file is required.");
   if(!path)return storageError("A valid file path is required.");
   if(file.size>50*1024*1024)return storageError("File exceeds the 50 MB upload limit.",413);
-  const response=await cloudStorageRequest(\`object/\${bucket}/\${encodedPath(path)}\`,{method:"POST",headers:{"content-type":file.type||"application/octet-stream","x-upsert":"false"},body:await file.arrayBuffer()});
+  const response=await cloudStorageRequest(`object/${bucket}/${encodedPath(path)}`,{method:"POST",headers:{"content-type":file.type||"application/octet-stream","x-upsert":"false"},body:await file.arrayBuffer()});
   const text=await response.text();
   if(!response.ok)return NextResponse.json({error:"Cloud upload failed",detail:text.slice(0,500)},{status:response.status});
   return NextResponse.json({bucket,path,uploaded:true});
@@ -43,7 +43,7 @@ export async function DELETE(req:Request){
   const body=await req.json();const bucket=String(body.bucket||"site-assets");const path=safePath(String(body.path||""));
   if(!allowedBuckets.has(bucket))return storageError("Unknown storage bucket.");
   if(!path)return storageError("A valid file path is required.");
-  const response=await cloudStorageRequest(\`object/\${bucket}\`,{method:"DELETE",headers:{"content-type":"application/json"},body:JSON.stringify({prefixes:[path]})});
+  const response=await cloudStorageRequest(`object/${bucket}`,{method:"DELETE",headers:{"content-type":"application/json"},body:JSON.stringify({prefixes:[path]})});
   const text=await response.text();
   if(!response.ok)return NextResponse.json({error:"Cloud deletion failed",detail:text.slice(0,500)},{status:response.status});
   return NextResponse.json({bucket,path,deleted:true});
