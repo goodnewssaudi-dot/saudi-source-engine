@@ -9,7 +9,7 @@ type Source={id:string;name:string;website:string;metadata?:{feed_url?:string;fe
 type FeedItem={title:string;url:string;publishedAt:string|null};
 
 const samePublisher=(host:string,originHost:string)=>{
- const base=(h:string)=>h.toLowerCase().replace(/^www\\./,"");
+ const base=(h:string)=>h.toLowerCase().replace(/^www\./,"");
  const a=base(host),b=base(originHost);
  return a===b||a.endsWith("."+b)||b.endsWith("."+a);
 };
@@ -20,11 +20,11 @@ const safe=(url:string,origin:string)=>{
  }catch{return null;}
 };
 const decode=(s:string)=>s
- .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g,"$1")
+ .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,"$1")
  .replace(/<[^>]*>/g," ")
  .replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'")
  .replace(/&lt;/g,"<").replace(/&gt;/g,">")
- .replace(/&#(\\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).trim();
+ .replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).trim();
 const tag=(block:string,names:string[])=>{
  for(const n of names){
   const re=new RegExp("<"+n+"(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)</"+n+"\\\\s*>","i");
@@ -38,10 +38,10 @@ function parseFeed(body:string):FeedItem[]{
   title:String(x.title||"").trim(),url:String(x.url||x.external_url||""),
   publishedAt:x.date_published||x.date_modified||null
  })).filter((x:FeedItem)=>x.title&&x.url.startsWith("https://"));
- const blocks=[...body.matchAll(/<(item|entry)\\b[^>]*>([\\s\\S]*?)<\\/\\1>/gi)].map(m=>m[2]);
+ const blocks=[...body.matchAll(/<(item|entry)\b[^>]*>([\s\S]*?)<\/\1>/gi)].map(m=>m[2]);
  return blocks.slice(0,30).map(block=>{
   let url=tag(block,["link","guid"]);
-  const atom=block.match(/<link\\b[^>]*href=["']([^"']+)["'][^>]*\\/?\\s*>/i);
+  const atom=block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?\s*>/i);
   if(atom)url=atom[1];
   return {title:tag(block,["title"]),url:url.trim(),publishedAt:tag(block,["pubDate","published","updated","dc:date"])||null};
  }).filter(x=>x.title&&x.url.startsWith("https://"));
@@ -59,7 +59,7 @@ async function readAsharqAlAwsatRss(source:Source){
  });
  if(!response.ok)throw new Error("RSS HTTP "+response.status);
  const body=(await response.text()).slice(0,500000);
- const isXml=/<(?:rss|feed|rdf:RDF)(?:\\s|>)/i.test(body);
+ const isXml=/<(?:rss|feed|rdf:RDF)(?:\s|>)/i.test(body);
  const json=(()=>{try{const j=JSON.parse(body);return j.version?.includes("jsonfeed")||Array.isArray(j.items)}catch{return false}})();
  if(!isXml&&!json)throw new Error("الاستجابة ليست RSS/Atom/JSON Feed");
  return {url:feedUrl,httpStatus:response.status,contentType:response.headers.get("content-type")||"",format:json?"json":"xml",items:parseFeed(body)};
