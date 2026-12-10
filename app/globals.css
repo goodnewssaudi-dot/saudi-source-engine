@@ -24,3 +24,6 @@ body::-webkit-scrollbar,
   height: 0;
   background: transparent;
 }
+
+/* Match the Saudi flag's 25:16 visible frame by cropping the US flag from the right. */
+.clockFlagUS{object-fit:cover;object-position:left center}
