@@ -42,13 +42,14 @@ export default function Home(){
  const headlines=useMemo(()=>Object.values(results).flatMap(source=>(source.feed?.items||[]).map(item=>({...item,sourceName:source.name}))).sort((a,b)=>{const da=a.publishedAt?Date.parse(a.publishedAt):0;const db=b.publishedAt?Date.parse(b.publishedAt):0;return db-da}).slice(0,80),[results]);
  async function scan(){
   if(busy)return;
-  setBusy(true);setProgress(0);setMessage("جارٍ الفحص");
+  setBusy(true);setProgress(0);setMessage("جارٍ تنفيذ أمر قراءة RSS للشرق الأوسط");
   let runId="";let checkedCount=0;let collected:Result[]=[];
   try{
-   const start=await fetch("/api/scan-runs",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({requestedCount:sources.length})});
+   const start=await fetch("/api/scan-runs",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({requestedCount:1})});
    if(!start.ok)throw new Error("تعذر إنشاء سجل الفحص");
    runId=(await start.json()).id;
-   const all=[...sources];
+   const all=sources.filter(source=>source.id==="src-155");
+   if(!all.length)throw new Error("مصدر صحيفة الشرق الأوسط غير محمّل");
    for(let i=0;i<all.length;i+=6){
     const r=await fetch("/api/discover",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({ids:all.slice(i,i+6).map(s=>s.id),runId})});
     const d=await r.json();if(!r.ok)throw new Error(d.error||"فشل الفحص");
@@ -57,7 +58,7 @@ export default function Home(){
     setProgress(Math.round(Math.min(i+6,all.length)/Math.max(all.length,1)*100));
    }
    await fetch("/api/scan-runs",{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify({id:runId,status:"completed",checkedCount,verifiedCount:collected.filter(x=>x.status==="verified").length,unresolvedCount:collected.filter(x=>x.status==="unresolved").length})});
-   setMessage("اكتمل الفحص");
+   setMessage("اكتملت قراءة RSS للشرق الأوسط");
   }catch(error){
    if(runId)await fetch("/api/scan-runs",{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify({id:runId,status:checkedCount?"partial":"failed",checkedCount,verifiedCount:collected.filter(x=>x.status==="verified").length,unresolvedCount:collected.filter(x=>x.status==="unresolved").length,error:String(error)})}).catch(()=>{});
    setMessage(checkedCount?"اكتمل جزء من الفحص":"تعذر إكمال الفحص");
