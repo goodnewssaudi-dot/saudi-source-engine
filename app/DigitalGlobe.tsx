@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 import * as THREE from "three";
 import { feature } from "topojson-client";
 import world from "world-atlas/countries-50m.json";
 
 type GlobeConstructor = new (element: HTMLElement, options?: Record<string, unknown>) => any;
 
-export default function DigitalGlobe({ onReady }: { onReady?: () => void }) {
+function DigitalGlobe({ onReady }: { onReady?: () => void }) {
   const host = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -91,3 +91,5 @@ export default function DigitalGlobe({ onReady }: { onReady?: () => void }) {
 
   return <div ref={host} className="digital-globe" role="img" aria-label="كرة أرضية ثلاثية الأبعاد تدور تلقائيًا بسرعة ثابتة" />;
 }
+
+export default memo(DigitalGlobe);
