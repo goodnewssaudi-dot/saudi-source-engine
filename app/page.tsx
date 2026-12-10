@@ -6,7 +6,7 @@ import {classifySaudiRelevance} from "@/lib/saudi-relevance";
 type Source={id:string;name:string;website:string;domain:string;status:string;connector:string;verifiedAt:string|null;lastCheckedAt:string|null;lastError:string|null;rolloutEnabled?:boolean};
 type Result={id:string;name:string;website:string;status:string;connector:string|null;feed:{url:string;format:string;classificationMode?:"rules";classificationNote?:string|null;items:{title:string;description?:string;url:string;publishedAt:string|null;relevance?:{status:"include"|"exclude";matchedKeywords:string[]}}[]}|null;checkedAt:string;note:string};
 export default function Home(){
- const progressNumberRef=useRef<HTMLStrongElement>(null);const progressTrackRef=useRef<HTMLSpanElement>(null);
+ const progressNumberRef=useRef<HTMLElement>(null);const progressTrackRef=useRef<HTMLSpanElement>(null);
  const [ready,setReady]=useState({window:false,fonts:false,sources:false,globe:false,clocks:[] as string[]});
  const loading=!(ready.window&&ready.fonts&&ready.sources&&ready.globe&&ready.clocks.length===2);
  const [sources,setSources]=useState<Source[]>([]);
