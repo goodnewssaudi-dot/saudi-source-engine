@@ -58,14 +58,14 @@ export default function Home(){
  const headlines=useMemo(()=>classifiedHeadlines.filter(item=>item.relevance.status==="include"),[classifiedHeadlines]);
  async function scan(){
   if(busy)return;
-  setBusy(true);setProgress(0);setMessage("جارٍ تنفيذ قراءة RSS للشرق الأوسط والشرق بلومبرغ");
+  setBusy(true);setProgress(0);setMessage("جارٍ فحص خمسة مصادر إخبارية");
   let runId="";let checkedCount=0;let collected:Result[]=[];
   try{
-   const start=await fetch("/api/scan-runs",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({requestedCount:2})});
+   const start=await fetch("/api/scan-runs",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({requestedCount:5})});
    if(!start.ok)throw new Error("تعذر إنشاء سجل الفحص");
    runId=(await start.json()).id;
-   const all=sources.filter(source=>source.id==="src-155"||source.id==="src-156");
-   if(!all.length)throw new Error("مصادر الشرق الأوسط والشرق بلومبرغ غير محمّلة");
+   const all=sources.filter(source=>["src-003","src-004","src-012","src-155","src-156"].includes(source.id));
+   if(!all.length)throw new Error("المصادر المحددة غير محمّلة");
    for(let i=0;i<all.length;i+=6){
     const r=await fetch("/api/discover",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({ids:all.slice(i,i+6).map(s=>s.id),runId})});
     const d=await r.json();if(!r.ok)throw new Error(d.error||"فشل الفحص");
@@ -77,7 +77,7 @@ export default function Home(){
    if(!usable.length)throw new Error(collected[0]?.note||"لم تُستخرج أي أخبار من موجز RSS");
    await fetch("/api/scan-runs",{method:"PATCH",headers:{"content-type":"application/json"},signal:AbortSignal.timeout(5000),body:JSON.stringify({id:runId,status:"completed",checkedCount,verifiedCount:usable.length,unresolvedCount:collected.filter(x=>x.status==="unresolved").length})}).catch(()=>null);
    const totalItems=usable.reduce((sum,x)=>sum+(x.feed?.items?.length||0),0);
-   setMessage(`اكتمل الفحص: استُخرج ${totalItems} خبرًا من الشرق الأوسط والشرق بلومبرغ`);
+   setMessage(`اكتمل الفحص: استُخرج ${totalItems} خبرًا من ${usable.length} مصادر`);
   }catch(error){
    if(runId)await fetch("/api/scan-runs",{method:"PATCH",headers:{"content-type":"application/json"},signal:AbortSignal.timeout(5000),body:JSON.stringify({id:runId,status:collected.some(x=>x.status==="verified"&&(x.feed?.items?.length||0)>0)?"partial":"failed",checkedCount,verifiedCount:collected.filter(x=>x.status==="verified"&&(x.feed?.items?.length||0)>0).length,unresolvedCount:collected.filter(x=>x.status==="unresolved").length,error:String(error)})}).catch(()=>{});
    setMessage(error instanceof Error?error.message:"تعذر إكمال الفحص");
