@@ -26,7 +26,7 @@ body::-webkit-scrollbar,
 }
 
 /* Raise both flags slightly without moving or resizing the clocks. */
-.clockFlag{transform:translateY(-5px)}
+.clockFlag{transform:translateY(-10px)}
 
 /* Match the Saudi flag's 25:16 visible frame by cropping the US flag from the right. */
 .clockFlagUS{object-fit:cover;object-position:left center}
