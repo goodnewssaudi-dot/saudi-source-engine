@@ -18,8 +18,8 @@ final class DashboardModel: ObservableObject {
 
     var sortedHeadlines: [NewsHeadline] {
         headlines.sorted {
-            let lhs = $0.item.publishedAt.flatMap(ISO8601DateFormatter().date(from:)) ?? .distantPast
-            let rhs = $1.item.publishedAt.flatMap(ISO8601DateFormatter().date(from:)) ?? .distantPast
+            let lhs = $0.item.publishedAt.flatMap { ISO8601DateFormatter().date(from: $0) } ?? .distantPast
+            let rhs = $1.item.publishedAt.flatMap { ISO8601DateFormatter().date(from: $0) } ?? .distantPast
             return lhs > rhs
         }
     }
@@ -48,9 +48,9 @@ final class DashboardModel: ObservableObject {
 struct ContentView: View {
     @StateObject private var model = DashboardModel()
 
-    private let background = Color(red: 8/255, green: 12/255, blue: 18/255)
-    private let panel = Color(red: 17/255, green: 25/255, blue: 36/255)
-    private let gold = Color(red: 225/255, green: 196/255, blue: 137/255)
+    private let background = Color(red: 8/255.0, green: 12/255.0, blue: 18/255.0)
+    private let panel = Color(red: 17/255.0, green: 25/255.0, blue: 36/255.0)
+    private let gold = Color(red: 225/255.0, green: 196/255.0, blue: 137/255.0)
 
     var body: some View {
         NavigationStack {
@@ -150,7 +150,8 @@ struct ContentView: View {
                 emptyState("لا توجد أخبار محفوظة حاليًا", symbol: "newspaper")
             } else {
                 VStack(spacing: 0) {
-                    ForEach(Array(model.sortedHeadlines.prefix(40).enumerated()), id: \.element.id) { index, headline in
+                    ForEach(0..<min(model.sortedHeadlines.count, 40), id: \.self) { index in
+                        let headline = model.sortedHeadlines[index]
                         Link(destination: URL(string: headline.item.url) ?? URL(string: "https://saudi-source-engine.vercel.app")!) {
                             HStack(alignment: .top, spacing: 12) {
                                 Text(String(format: "%02d", index + 1))
