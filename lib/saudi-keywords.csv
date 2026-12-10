@@ -1846,3 +1846,94 @@ industry Ceer,saudi_context_phrase,en,سير,medium,Generated context phrase; us
 اقتصاد سير,saudi_context_phrase,ar,سير,medium,Generated context phrase; use conjunction with entity match
 economy Ceer,saudi_context_phrase,en,سير,medium,Generated context phrase; use conjunction with entity match
 سوق سير,saudi_context_phrase,ar,سير,medium,Generated context phrase; use conjunction with entity match
+
+خالد بن سلمان,saudi_person,ar,خالد بن سلمان,strong,Saudi royal/public figure name; curated addition
+الأمير خالد بن سلمان,saudi_person,ar,خالد بن سلمان,strong,Saudi royal/public figure name; curated addition
+خالد بن سلمان بن عبدالعزيز آل سعود,saudi_person,ar,خالد بن سلمان بن عبدالعزيز آل سعود,strong,Saudi royal/public figure name; curated addition
+Khalid bin Salman,saudi_person,en,Khalid bin Salman,strong,Saudi royal/public figure name; curated addition
+Prince Khalid bin Salman,saudi_person,en,Khalid bin Salman,strong,Saudi royal/public figure name; curated addition
+Khalid bin Salman Al Saud,saudi_person,en,Khalid bin Salman Al Saud,strong,Saudi royal/public figure name; curated addition
+عبدالعزيز بن سلمان,saudi_person,ar,عبدالعزيز بن سلمان,strong,Saudi royal/public figure name; curated addition
+الأمير عبدالعزيز بن سلمان,saudi_person,ar,عبدالعزيز بن سلمان,strong,Saudi royal/public figure name; curated addition
+عبدالعزيز بن سلمان بن عبدالعزيز آل سعود,saudi_person,ar,عبدالعزيز بن سلمان بن عبدالعزيز آل سعود,strong,Saudi royal/public figure name; curated addition
+Abdulaziz bin Salman,saudi_person,en,Abdulaziz bin Salman,strong,Saudi royal/public figure name; curated addition
+Prince Abdulaziz bin Salman,saudi_person,en,Abdulaziz bin Salman,strong,Saudi royal/public figure name; curated addition
+Abdulaziz bin Salman Al Saud,saudi_person,en,Abdulaziz bin Salman Al Saud,strong,Saudi royal/public figure name; curated addition
+الوليد بن طلال,saudi_person,ar,الوليد بن طلال,strong,Saudi royal/public figure name; curated addition
+الأمير الوليد بن طلال,saudi_person,ar,الوليد بن طلال,strong,Saudi royal/public figure name; curated addition
+الوليد بن طلال بن عبدالعزيز آل سعود,saudi_person,ar,الوليد بن طلال بن عبدالعزيز آل سعود,strong,Saudi royal/public figure name; curated addition
+Alwaleed bin Talal,saudi_person,en,Alwaleed bin Talal,strong,Saudi royal/public figure name; curated addition
+Prince Alwaleed bin Talal,saudi_person,en,Alwaleed bin Talal,strong,Saudi royal/public figure name; curated addition
+Alwaleed bin Talal Al Saud,saudi_person,en,Alwaleed bin Talal Al Saud,strong,Saudi royal/public figure name; curated addition
+فيصل بن فرحان,saudi_person,ar,فيصل بن فرحان,strong,Saudi royal/public figure name; curated addition
+الأمير فيصل بن فرحان,saudi_person,ar,فيصل بن فرحان,strong,Saudi royal/public figure name; curated addition
+Faisal bin Farhan,saudi_person,en,Faisal bin Farhan,strong,Saudi royal/public figure name; curated addition
+Prince Faisal bin Farhan,saudi_person,en,Faisal bin Farhan,strong,Saudi royal/public figure name; curated addition
+تركي الفيصل,saudi_person,ar,تركي الفيصل,strong,Saudi royal/public figure name; curated addition
+الأمير تركي الفيصل,saudi_person,ar,تركي الفيصل,strong,Saudi royal/public figure name; curated addition
+Turki Al-Faisal,saudi_person,en,Turki Al-Faisal,strong,Saudi royal/public figure name; curated addition
+Prince Turki Al-Faisal,saudi_person,en,Turki Al-Faisal,strong,Saudi royal/public figure name; curated addition
+سلطان بن سلمان,saudi_person,ar,سلطان بن سلمان,strong,Saudi royal/public figure name; curated addition
+الأمير سلطان بن سلمان,saudi_person,ar,سلطان بن سلمان,strong,Saudi royal/public figure name; curated addition
+Sultan bin Salman,saudi_person,en,Sultan bin Salman,strong,Saudi royal/public figure name; curated addition
+Prince Sultan bin Salman,saudi_person,en,Sultan bin Salman,strong,Saudi royal/public figure name; curated addition
+عبدالعزيز بن تركي الفيصل,saudi_person,ar,عبدالعزيز بن تركي الفيصل,strong,Saudi royal/public figure name; curated addition
+الأمير عبدالعزيز بن تركي الفيصل,saudi_person,ar,عبدالعزيز بن تركي الفيصل,strong,Saudi royal/public figure name; curated addition
+Abdulaziz bin Turki Al-Faisal,saudi_person,en,Abdulaziz bin Turki Al-Faisal,strong,Saudi royal/public figure name; curated addition
+Prince Abdulaziz bin Turki Al-Faisal,saudi_person,en,Abdulaziz bin Turki Al-Faisal,strong,Saudi royal/public figure name; curated addition
+بدر بن عبدالله بن فرحان,saudi_person,ar,بدر بن عبدالله بن فرحان,strong,Saudi royal/public figure name; curated addition
+الأمير بدر بن عبدالله بن فرحان,saudi_person,ar,بدر بن عبدالله بن فرحان,strong,Saudi royal/public figure name; curated addition
+Badr bin Abdullah bin Farhan,saudi_person,en,Badr bin Abdullah bin Farhan,strong,Saudi royal/public figure name; curated addition
+Prince Badr bin Abdullah Al Saud,saudi_person,en,Badr bin Abdullah Al Saud,strong,Saudi royal/public figure name; curated addition
+تركي بن طلال,saudi_person,ar,تركي بن طلال,strong,Saudi royal/public figure name; curated addition
+الأمير تركي بن طلال,saudi_person,ar,تركي بن طلال,strong,Saudi royal/public figure name; curated addition
+Turki bin Talal,saudi_person,en,Turki bin Talal,strong,Saudi royal/public figure name; curated addition
+Prince Turki bin Talal,saudi_person,en,Turki bin Talal,strong,Saudi royal/public figure name; curated addition
+فيصل بن نواف,saudi_person,ar,فيصل بن نواف,strong,Saudi royal/public figure name; curated addition
+الأمير فيصل بن نواف,saudi_person,ar,فيصل بن نواف,strong,Saudi royal/public figure name; curated addition
+Faisal bin Nawaf,saudi_person,en,Faisal bin Nawaf,strong,Saudi royal/public figure name; curated addition
+Prince Faisal bin Nawaf,saudi_person,en,Faisal bin Nawaf,strong,Saudi royal/public figure name; curated addition
+سعود بن نايف,saudi_person,ar,سعود بن نايف,strong,Saudi royal/public figure name; curated addition
+الأمير سعود بن نايف,saudi_person,ar,سعود بن نايف,strong,Saudi royal/public figure name; curated addition
+Saud bin Nayef,saudi_person,en,Saud bin Nayef,strong,Saudi royal/public figure name; curated addition
+Prince Saud bin Nayef,saudi_person,en,Saud bin Nayef,strong,Saudi royal/public figure name; curated addition
+سعود بن مشعل,saudi_person,ar,سعود بن مشعل,strong,Saudi royal/public figure name; curated addition
+الأمير سعود بن مشعل,saudi_person,ar,سعود بن مشعل,strong,Saudi royal/public figure name; curated addition
+Saud bin Mishaal,saudi_person,en,Saud bin Mishaal,strong,Saudi royal/public figure name; curated addition
+Prince Saud bin Mishaal,saudi_person,en,Saud bin Mishaal,strong,Saudi royal/public figure name; curated addition
+أحمد بن فهد بن سلمان,saudi_person,ar,أحمد بن فهد بن سلمان,strong,Saudi royal/public figure name; curated addition
+الأمير أحمد بن فهد بن سلمان,saudi_person,ar,أحمد بن فهد بن سلمان,strong,Saudi royal/public figure name; curated addition
+Ahmed bin Fahd bin Salman,saudi_person,en,Ahmed bin Fahd bin Salman,strong,Saudi royal/public figure name; curated addition
+Prince Ahmed bin Fahd bin Salman,saudi_person,en,Ahmed bin Fahd bin Salman,strong,Saudi royal/public figure name; curated addition
+مشعل بن ماجد,saudi_person,ar,مشعل بن ماجد,strong,Saudi royal/public figure name; curated addition
+الأمير مشعل بن ماجد,saudi_person,ar,مشعل بن ماجد,strong,Saudi royal/public figure name; curated addition
+Mishaal bin Majid,saudi_person,en,Mishaal bin Majid,strong,Saudi royal/public figure name; curated addition
+Prince Mishaal bin Majid,saudi_person,en,Mishaal bin Majid,strong,Saudi royal/public figure name; curated addition
+محمد بن عبدالرحمن بن عبدالعزيز,saudi_person,ar,محمد بن عبدالرحمن بن عبدالعزيز,strong,Saudi royal/public figure name; curated addition
+الأمير محمد بن عبدالرحمن بن عبدالعزيز,saudi_person,ar,محمد بن عبدالرحمن بن عبدالعزيز,strong,Saudi royal/public figure name; curated addition
+Mohammed bin Abdulrahman bin Abdulaziz,saudi_person,en,Mohammed bin Abdulrahman bin Abdulaziz,strong,Saudi royal/public figure name; curated addition
+Prince Mohammed bin Abdulrahman,saudi_person,en,Mohammed bin Abdulrahman,strong,Saudi royal/public figure name; curated addition
+عبدالله بن بندر,saudi_person,ar,عبدالله بن بندر,strong,Saudi royal/public figure name; curated addition
+الأمير عبدالله بن بندر,saudi_person,ar,عبدالله بن بندر,strong,Saudi royal/public figure name; curated addition
+Abdullah bin Bandar,saudi_person,en,Abdullah bin Bandar,strong,Saudi royal/public figure name; curated addition
+Prince Abdullah bin Bandar,saudi_person,en,Abdullah bin Bandar,strong,Saudi royal/public figure name; curated addition
+فهد بن سلطان,saudi_person,ar,فهد بن سلطان,strong,Saudi royal/public figure name; curated addition
+الأمير فهد بن سلطان,saudi_person,ar,فهد بن سلطان,strong,Saudi royal/public figure name; curated addition
+Fahd bin Sultan,saudi_person,en,Fahd bin Sultan,strong,Saudi royal/public figure name; curated addition
+Prince Fahd bin Sultan,saudi_person,en,Fahd bin Sultan,strong,Saudi royal/public figure name; curated addition
+خالد الفيصل,saudi_person,ar,خالد الفيصل,strong,Saudi royal/public figure name; curated addition
+الأمير خالد الفيصل,saudi_person,ar,خالد الفيصل,strong,Saudi royal/public figure name; curated addition
+Khalid Al-Faisal,saudi_person,en,Khalid Al-Faisal,strong,Saudi royal/public figure name; curated addition
+Prince Khalid Al-Faisal,saudi_person,en,Khalid Al-Faisal,strong,Saudi royal/public figure name; curated addition
+بندر بن سلطان,saudi_person,ar,بندر بن سلطان,strong,Saudi royal/public figure name; curated addition
+الأمير بندر بن سلطان,saudi_person,ar,بندر بن سلطان,strong,Saudi royal/public figure name; curated addition
+Bandar bin Sultan,saudi_person,en,Bandar bin Sultan,strong,Saudi royal/public figure name; curated addition
+Prince Bandar bin Sultan,saudi_person,en,Bandar bin Sultan,strong,Saudi royal/public figure name; curated addition
+تركي بن محمد بن فهد,saudi_person,ar,تركي بن محمد بن فهد,strong,Saudi royal/public figure name; curated addition
+الأمير تركي بن محمد بن فهد,saudi_person,ar,تركي بن محمد بن فهد,strong,Saudi royal/public figure name; curated addition
+Turki bin Mohammed bin Fahd,saudi_person,en,Turki bin Mohammed bin Fahd,strong,Saudi royal/public figure name; curated addition
+Prince Turki bin Mohammed bin Fahd,saudi_person,en,Turki bin Mohammed bin Fahd,strong,Saudi royal/public figure name; curated addition
+نواف بن فيصل,saudi_person,ar,نواف بن فيصل,strong,Saudi royal/public figure name; curated addition
+الأمير نواف بن فيصل,saudi_person,ar,نواف بن فيصل,strong,Saudi royal/public figure name; curated addition
+Nawaf bin Faisal,saudi_person,en,Nawaf bin Faisal,strong,Saudi royal/public figure name; curated addition
+Prince Nawaf bin Faisal,saudi_person,en,Nawaf bin Faisal,strong,Saudi royal/public figure name; curated addition
