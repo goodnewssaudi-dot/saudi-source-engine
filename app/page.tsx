@@ -71,14 +71,17 @@ export default function Home(){
    for(let i=0;i<all.length;i+=batchSize){
     const batch=all.slice(i,i+batchSize);
     const last=Math.min(i+batch.length,all.length);
-    setScanQueue(batch.map(source=>({id:source.id,name:source.name,status:"active" as const})));\n    setScanDetail(`فحص ${batch.length} مصادر`);
+    setScanQueue(batch.map(source=>({id:source.id,name:source.name,status:"active" as const})));
+    setScanDetail(`فحص ${batch.length} مصادر`);
     setMessage(`دفعة ${Math.ceil((i+1)/batchSize)} من ${Math.ceil(all.length/batchSize)}`);
     const r=await fetch("/api/discover",{method:"POST",headers:{"content-type":"application/json"},signal:AbortSignal.timeout(55000),body:JSON.stringify({ids:batch.map(source=>source.id),runId})});
     const d=await r.json();if(!r.ok)throw new Error(d.error||`تعذر فحص الدفعة ${i+1}-${last}`);
     checkedCount+=Number(d.checked)||0;
     const batchResults=(d.results||[]) as Result[];
     collected=[...collected,...batchResults];
-    setResults(old=>({...old,...Object.fromEntries(batchResults.map(x=>[x.id,x]))}));\n    const batchStatus=new Map(batchResults.map(result=>[result.id,result.status==="verified"?"done" as const:"failed" as const]));\n    setScanQueue(batch.map(source=>({id:source.id,name:source.name,status:batchStatus.get(source.id)||"failed"})));
+    setResults(old=>({...old,...Object.fromEntries(batchResults.map(x=>[x.id,x]))}));
+    const batchStatus=new Map(batchResults.map(result=>[result.id,result.status==="verified"?"done" as const:"failed" as const]));
+    setScanQueue(batch.map(source=>({id:source.id,name:source.name,status:batchStatus.get(source.id)||"failed"})));
     setScanCompleted(last);
     setProgress(Math.round(last/all.length*100));
     const failed=batchResults.filter(x=>x.status!=="verified").length;
