@@ -27,7 +27,7 @@ const decode=(s:string)=>s
  .replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).trim();
 const tag=(block:string,names:string[])=>{
  for(const n of names){
-  const re=new RegExp("<"+n+"(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)</"+n+"\\\\s*>","i");
+  const re=new RegExp("<"+n+"(?:\\s[^>]*)?>([\\s\\S]*?)</"+n+"\\s*>","i");
   const m=block.match(re);if(m)return decode(m[1]);
  }
  return "";
@@ -38,7 +38,7 @@ function parseFeed(body:string):FeedItem[]{
   title:String(x.title||"").trim(),url:String(x.url||x.external_url||""),
   publishedAt:x.date_published||x.date_modified||null
  })).filter((x:FeedItem)=>x.title&&x.url.startsWith("https://"));
- const blocks=[...body.matchAll(/<(item|entry)\b[^>]*>([\s\S]*?)<\/\1>/gi)].map(m=>m[2]);
+ const blocks=[...body.matchAll(/<(item|entry)\b[^>]*>([\s\S]*?)<[\/](?:item|entry)\s*>/gi)].map(m=>m[2]);
  return blocks.slice(0,30).map(block=>{
   let url=tag(block,["link","guid"]);
   const atom=block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?\s*>/i);
@@ -76,8 +76,8 @@ export async function POST(req:Request){
   const ids=Array.isArray(body.ids)?body.ids.slice(0,6).filter((id:any)=>typeof id==="string"&&id in COMMANDS):[];
   const runId=typeof body.runId==="string"&&/^[0-9a-f-]{36}$/i.test(body.runId)?body.runId:null;
   if(!ids.length||!runId)return NextResponse.json({error:"لا يوجد أمر فحص معرّف لهذا المصدر."},{status:400});
-  const query=new URLSearchParams({select:"id,name,website,metadata",id:`in.(${ids.join(",")})`});
-  const sourceResponse=await cloudRequest(`publisher_sources?${query.toString()}`);
+  const query=new URLSearchParams({select:"id,name,website,metadata",id:\`in.(\${ids.join(",")})\`});
+  const sourceResponse=await cloudRequest(\`publisher_sources?\${query.toString()}\`);
   const sources=await cloudJson<Source[]>(sourceResponse);
   const results=await Promise.all(sources.map(async(source)=>{
    try{
