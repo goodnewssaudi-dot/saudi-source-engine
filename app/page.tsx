@@ -58,7 +58,7 @@ export default function Home(){
  const headlines=useMemo(()=>classifiedHeadlines.filter(item=>item.relevance.status==="include"),[classifiedHeadlines]);
  async function scan(){
   if(busy)return;
-  const all=sources.filter(source=>["src-003","src-004","src-012","src-155","src-156"].includes(source.id));
+  const all=sources.filter(source=>source.status==="verified"&&["rss","json","sitemap","html","category"].includes(source.connector));
   if(!all.length){setMessage("المصادر المحددة غير محمّلة");return}
   setBusy(true);setProgress(0);setScanCompleted(0);setScanTotal(all.length);setScanDetail("تهيئة محرك الرصد");setMessage("جارٍ بدء الفحص");
   let runId="";let checkedCount=0;let collected:Result[]=[];
