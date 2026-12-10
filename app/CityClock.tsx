@@ -9,10 +9,10 @@ function Flag({ country }: { country: "sa" | "us" }) {
   if (country === "sa") {
     return (
       <svg className="clockFlag clockFlagSaudi" viewBox="0 0 36 24" role="img" aria-label="علم المملكة العربية السعودية">
-        <rect x=".5" y=".5" width="35" height="23" rx="3" fill="#006C35" stroke="#ffffff" strokeOpacity=".22"/>
-        <text x="18" y="9.2" textAnchor="middle" fill="#fff" fontSize="3.15" fontWeight="700" direction="rtl">لا إله إلا الله محمد رسول الله</text>
-        <path d="M8 15.5h20.5c1.3 0 1.8.6 1.1 1.2-.5.5-1.5.5-2.4.5H8.5" fill="none" stroke="#fff" strokeWidth="1.05" strokeLinecap="round"/>
-        <path d="M7 15.5h2.5" stroke="#fff" strokeWidth="1.05" strokeLinecap="round"/>
+        <rect x=".5" y=".5" width="35" height="23" fill="#006C35"/>
+        <text x="18" y="9.4" textAnchor="middle" fill="#fff" fontSize="3.55" fontWeight="700" direction="rtl" unicodeBidi="plaintext">لا إله إلا الله محمد رسول الله</text>
+        <path d="M7 16.1h22.2c1.1 0 1.8.45 1.8.9s-.7.9-1.8.9H7" fill="none" stroke="#fff" strokeWidth="1.15" strokeLinecap="square"/>
+        <path d="M5.8 15.5v2.9m0-1.45H7" fill="none" stroke="#fff" strokeWidth=".9" strokeLinecap="square"/>
       </svg>
     );
   }
