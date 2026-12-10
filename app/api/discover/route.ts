@@ -6,7 +6,7 @@ export const runtime="nodejs";
 export const maxDuration=60;
 export const dynamic="force-dynamic";
 
-type Source={id:string;name:string;website:string;metadata?:{feed_url?:string;feed_format?:string;feed_scope?:string}};
+type Source={id:string;name:string;website:string;metadata?:{feed_url?:string;feed_format?:string;feed_scope?:string;extract_method?:string;extract_endpoint?:string;extract_format?:string}};
 type FeedItem={title:string;description:string;url:string;publishedAt:string|null};
 
 const samePublisher=(host:string,originHost:string)=>{
