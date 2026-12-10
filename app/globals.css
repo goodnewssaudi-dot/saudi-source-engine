@@ -7,3 +7,6 @@
 .appShell{opacity:0;filter:blur(5px);transition:opacity .48s ease,filter .48s ease}
 .appShell.appShell-ready{opacity:1;filter:blur(0)}
 @media(prefers-reduced-motion:reduce){.appShell,.entryLoader{transition:none}}
+
+.monitorActions{display:flex;align-items:center;gap:9px;flex:0 0 auto}.monitorAction{width:39px;height:39px;display:grid;place-items:center;border:1px solid #46546a;border-radius:12px;background:linear-gradient(145deg,#172333,#0e1722);color:#d7c18f;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .18s,border-color .18s,transform .18s}.monitorAction:active{transform:scale(.94);background:#223044}.monitorAction svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.planetAction{color:#9dc8b1;border-color:#3c5b50}
+@media(max-width:620px){.displayTop{gap:10px}.monitorActions{gap:6px}.monitorAction{width:36px;height:36px;border-radius:11px}.monitorAction svg{width:18px;height:18px}}
