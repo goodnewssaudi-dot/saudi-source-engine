@@ -251,12 +251,13 @@ async function testHtml(source: Source): Promise<MethodResult> {
   return result(articles, 1 + pages.length, "لم يمكن استخراج صفحات مقالات فعلية من HTML", articles.length ? { endpoint: home.url, format: "html" } : undefined);
 }
 async function testCategory(source: Source): Promise<MethodResult> {
-  const home = await homepage(source, true);
-  if (!home.ok) return result([], 1, home.error || "تعذر فتح الصفحة المحددة");
+  const home = await homepage(source);
+  if (!home.ok) return result([], 1, home.error || "تعذر فتح الصفحة الرئيسية");
   const origin = new URL(source.website).origin;
   const found = linksFromHtml(home.text, home.url).filter(isCategoryLink).map(x => x.url);
+  const configured = typeof source.metadata?.extract_endpoint === "string" ? safeUrl(source.metadata.extract_endpoint, origin) : null;
   const common = ["/news", "/latest", "/world", "/business", "/category/news", "/section/news"].map(x => new URL(x, origin).toString());
-  const categoryUrls = [...new Set([...found, ...common].map(x => safeUrl(x, origin)).filter((x): x is string => Boolean(x)))].slice(0, 4);
+  const categoryUrls = [...new Set([...(configured ? [configured] : []), ...found, ...common].map(x => safeUrl(x, origin)).filter((x): x is string => Boolean(x)))].slice(0, 4);
   const pages = await Promise.all(categoryUrls.map(url => get(url, origin)));
   const articleLinks = uniqueArticles(pages.filter(x => x.ok).flatMap(x => linksFromHtml(x.text, origin))).filter(x => isArticlePath(x.url)).slice(0, 8);
   const articlePages = await Promise.all(articleLinks.slice(0, 5).map(x => get(x.url, origin)));
@@ -315,7 +316,8 @@ export async function extractConfiguredSource(source: Source) {
     throw new Error(extracted.error || "تعذر استخراج عينات صالحة بالطريقة المحددة.");
   }
   const verification = await verifySamples(source, extracted.samples);
-  if (!verification.passed || verification.verifiedSamples.length < 2) {
+  const verifiedSamples = verification.verifiedSamples || [];
+  if (!verification.passed || verifiedSamples.length < 2) {
     throw new Error("فشل التحقق المزدوج من صفحات المقالات: " + verification.valid + "/" + verification.checked);
   }
   const format = extracted.config.format;
@@ -332,7 +334,7 @@ export async function extractConfiguredSource(source: Source) {
       valid: verification.valid,
       qualityPercent: verification.checked ? Math.round(verification.valid / verification.checked * 100) : 0
     },
-    items: verification.verifiedSamples.map(item => ({
+    items: verifiedSamples.map(item => ({
       title: item.title,
       description: "",
       url: item.url,
