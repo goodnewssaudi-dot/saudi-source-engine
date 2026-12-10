@@ -90,7 +90,7 @@ function isArticleUrl(url:string){
  try{
   const path=new URL(url).pathname.toLowerCase();
   if(path.split("/").filter(Boolean).length<2||/\.(jpg|jpeg|png|gif|webp|pdf|xml|css|js)$/i.test(path))return false;
-  if(/\/(category|categories|tag|tags|author|authors|topic|topics|collection|collections|archive|archives|subscribe|subscription|search|about|contact|privacy|terms)(\/|$)/i.test(path))return false;
+  if(/\/(category|categories|tag|tags|author|authors|topic|topics|collection|collections|archive|archives|list|feeds|subscribe|subscription|search|about|contact|privacy|terms)(\/|$)/i.test(path))return false;
   return true;
  }catch{return false;}
 }
@@ -179,14 +179,14 @@ async function readConfiguredSource(source:Source){
  }
  if(method==="Sitemap XML"){
   const first=await getSourcePage(endpoint,origin);
-  const readEntries=(xml:string)=>[...xml.matchAll(/<url\\b[^>]*>([\\s\\S]*?)<\\/url>/gi)].map(m=>{
-   const loc=m[1].match(/<loc>\\s*([\\s\\S]*?)\\s*<\\/loc>/i)?.[1]||"";
-   const modified=m[1].match(/<(?:lastmod|news:publication_date)>\\s*([\\s\\S]*?)\\s*<\\/(?:lastmod|news:publication_date)>/i)?.[1]||"";
+  const readEntries=(xml:string)=>[...xml.matchAll(/<url\b[^>]*>([\s\S]*?)<\/url>/gi)].map(m=>{
+   const loc=m[1].match(/<loc>\s*([\s\S]*?)\s*<\/loc>/i)?.[1]||"";
+   const modified=m[1].match(/<(?:lastmod|news:publication_date)>\s*([\s\S]*?)\s*<\/(?:lastmod|news:publication_date)>/i)?.[1]||"";
    return {url:safe(decode(loc),origin),modified:Date.parse(decode(modified))||0};
   }).filter((x):x is {url:string;modified:number}=>Boolean(x.url));
   let entries=readEntries(first.text);
   if(/<sitemapindex/i.test(first.text)){
-   const nestedUrls=[...first.text.matchAll(/<loc>\\s*([\\s\\S]*?)\\s*<\\/loc>/gi)].map(m=>safe(decode(m[1]),origin)).filter((x):x is string=>Boolean(x));
+   const nestedUrls=[...first.text.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/gi)].map(m=>safe(decode(m[1]),origin)).filter((x):x is string=>Boolean(x));
    const nested=await Promise.all(nestedUrls.slice(0,8).map(async url=>{try{return readEntries((await getSourcePage(url,origin)).text)}catch{return [];}}));
    entries=nested.flat();
   }
