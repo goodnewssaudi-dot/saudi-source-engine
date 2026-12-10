@@ -55,7 +55,7 @@ export async function POST(req: Request) {
     }
     if (body.action === "batch") {
       const runId = typeof body.runId === "string" && /^[0-9a-f-]{36}$/i.test(body.runId) ? body.runId : "";
-      const ids = Array.isArray(body.ids) ? body.ids.filter((x: unknown) => typeof x === "string" && /^src-\\d{3}$/.test(x)).slice(0, 1) : [];
+      const ids = Array.isArray(body.ids) ? body.ids.filter((x: unknown) => typeof x === "string" && /^src-\d{3}$/.test(x)).slice(0, 1) : [];
       if (!runId || ids.length !== 1) return NextResponse.json({ error: "أرسل مصدرًا واحدًا في كل طلب لضمان حفظ الدليل", }, { status: 400 });
       const sources = await readSources(ids);
       if (sources.length !== 1) return NextResponse.json({ error: "تعذر مطابقة المصدر" }, { status: 404 });
