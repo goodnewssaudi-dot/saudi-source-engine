@@ -57,10 +57,10 @@ function parseFeed(body:string,feedUrl:string):FeedItem[]{
  }).filter(x=>x.title&&x.url);
 }
 
-async function readAsharqAlAwsatRss(source:Source){
+async function readConfiguredRss(source:Source){
  const origin=source.website;
  const configuredFeed=source.metadata?.feed_url;
- if(!configuredFeed)throw new Error("لم يُحدد رابط RSS للشرق الأوسط");
+ if(!configuredFeed)throw new Error("لم يُحدد رابط RSS لهذا المصدر");
  const feedUrl=safe(configuredFeed.replace(/^http:/i,"https:"),origin);
  if(!feedUrl)throw new Error("رابط RSS غير صالح أو خارج نطاق الناشر");
  const response=await fetch(feedUrl,{
@@ -78,7 +78,8 @@ async function readAsharqAlAwsatRss(source:Source){
 
 // Each publisher gets one explicit command. Add the next publisher here when its command is defined.
 const COMMANDS:Record<string,(source:Source)=>Promise<any>>={
- "src-155":readAsharqAlAwsatRss
+ "src-155":readConfiguredRss,
+ "src-156":readConfiguredRss
 };
 
 export async function POST(req:Request){
