@@ -66,19 +66,22 @@ export default function Home(){
    const start=await fetch("/api/scan-runs",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({requestedCount:all.length})});
    if(!start.ok)throw new Error("تعذر إنشاء سجل الفحص");
    runId=(await start.json()).id;
-   for(let i=0;i<all.length;i++){
-    const source=all[i];
-    setScanDetail(`جارٍ الاتصال بـ ${source.name}`);
-    setMessage(`المصدر ${i+1} من ${all.length}`);
-    const r=await fetch("/api/discover",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({ids:[source.id],runId})});
-    const d=await r.json();if(!r.ok)throw new Error(d.error||`تعذر فحص ${source.name}`);
+   const batchSize=12;
+   for(let i=0;i<all.length;i+=batchSize){
+    const batch=all.slice(i,i+batchSize);
+    const last=Math.min(i+batch.length,all.length);
+    setScanDetail(`جارٍ فحص المصادر ${i+1}-${last}`);
+    setMessage(`دفعة ${Math.ceil((i+1)/batchSize)} من ${Math.ceil(all.length/batchSize)}`);
+    const r=await fetch("/api/discover",{method:"POST",headers:{"content-type":"application/json"},signal:AbortSignal.timeout(55000),body:JSON.stringify({ids:batch.map(source=>source.id),runId})});
+    const d=await r.json();if(!r.ok)throw new Error(d.error||`تعذر فحص الدفعة ${i+1}-${last}`);
     checkedCount+=Number(d.checked)||0;
-    const batch=(d.results||[]) as Result[];
-    collected=[...collected,...batch];
-    setResults(old=>({...old,...Object.fromEntries(batch.map(x=>[x.id,x]))}));
-    setScanCompleted(i+1);
-    setProgress(Math.round((i+1)/all.length*100));
-    setScanDetail(batch[0]?.status==="verified"?`اكتمل فحص ${source.name}`:`تعذّر الوصول إلى ${source.name}`);
+    const batchResults=(d.results||[]) as Result[];
+    collected=[...collected,...batchResults];
+    setResults(old=>({...old,...Object.fromEntries(batchResults.map(x=>[x.id,x]))}));
+    setScanCompleted(last);
+    setProgress(Math.round(last/all.length*100));
+    const failed=batchResults.filter(x=>x.status!=="verified").length;
+    setScanDetail(failed?`اكتملت الدفعة مع ${failed} مصادر متعثرة`:`اكتملت الدفعة ${Math.ceil((i+1)/batchSize)} بنجاح`);
    }
    const usable=collected.filter(x=>x.status==="verified"&&(x.feed?.items?.length||0)>0);
    await fetch("/api/scan-runs",{method:"PATCH",headers:{"content-type":"application/json"},signal:AbortSignal.timeout(5000),body:JSON.stringify({id:runId,status:usable.length?"completed":"failed",checkedCount,verifiedCount:usable.length,unresolvedCount:collected.filter(x=>x.status==="unresolved").length})}).catch(()=>null);
