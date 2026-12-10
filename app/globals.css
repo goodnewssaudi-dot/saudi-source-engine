@@ -3,7 +3,7 @@
 .entryLoader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
 .entryLoaderContent{display:flex;align-items:center;justify-content:center;gap:17px;direction:rtl}
 .entryLoaderWord{font-family:var(--font-arabic),Arial,sans-serif;font-size:38px;font-weight:600;line-height:1.35;letter-spacing:.4px;color:#f1e6cc;text-shadow:0 0 28px #d8b66a2c,0 2px 24px #d8b66a24}
-.entryLoaderSpinner{width:23px;height:23px;display:inline-block;border:1px solid #7d6a46;border-top-color:#ead29a;border-right-color:#ead29a;border-radius:50%;box-shadow:0 0 16px #d8b66a18;flex:0 0 23px}
+.entryLoaderSpinner{width:23px;height:23px;display:inline-block;border:1px solid #7d6a46;border-top-color:#ead29a;border-right-color:#ead29a;border-radius:50%;box-shadow:0 0 16px #d8b66a18;flex:0 0 23px}@keyframes entrySpinnerRotate{to{transform:rotate(360deg)}}.entryLoaderSpinner{animation:entrySpinnerRotate .85s linear infinite}
 .appShell{opacity:0;filter:blur(5px);transition:opacity .48s ease,filter .48s ease}
 .appShell.appShell-ready{opacity:1;filter:blur(0)}
 @media(prefers-reduced-motion:reduce){.appShell,.entryLoader{transition:none}}
