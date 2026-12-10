@@ -91,6 +91,9 @@ async function readConfiguredRss(source:Source){
 
 // Each publisher gets one explicit command. Add the next publisher here when its command is defined.
 const COMMANDS:Record<string,(source:Source)=>Promise<any>>={
+ "src-003":readConfiguredRss,
+ "src-004":readConfiguredRss,
+ "src-012":readConfiguredRss,
  "src-155":readConfiguredRss,
  "src-156":readConfiguredRss
 };
