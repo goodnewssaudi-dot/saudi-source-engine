@@ -3,13 +3,13 @@ import {cloudRequest,cloudJson} from "@/lib/cloud";
 
 export const dynamic="force-dynamic";
 
-type SourceRow={id:string;name:string;website:string;domain:string;status:string;connector:string;verified_at:string|null;last_checked_at:string|null;last_error:string|null};
+type SourceRow={id:string;name:string;website:string;domain:string;status:string;connector:string;verified_at:string|null;last_checked_at:string|null;last_error:string|null;metadata:Record<string,unknown>|null};
 type StateRow={source_id:string;status:string;connector:string|null;feed:any;checked_at:string;note:string|null};
 
 export async function GET(){
   try{
     const [sourceResponse,stateResponse]=await Promise.all([
-      cloudRequest("publisher_sources?select=id,name,website,domain,status,connector,verified_at,last_checked_at,last_error&order=id.asc"),
+      cloudRequest("publisher_sources?select=id,name,website,domain,status,connector,verified_at,last_checked_at,last_error,metadata&order=id.asc"),
       cloudRequest("source_scan_state?select=source_id,status,connector,feed,checked_at,note")
     ]);
     const [sourceRows,stateRows]=await Promise.all([
@@ -24,8 +24,10 @@ export async function GET(){
         checkedAt:state.checked_at,note:state.note
       }];
     }));
+    const rolloutRunId="058185ef-6bb7-4feb-abf2-7f4b862529e1";
     const sources=sourceRows.map(source=>({...source,
-      verifiedAt:source.verified_at,lastCheckedAt:source.last_checked_at,lastError:source.last_error
+      verifiedAt:source.verified_at,lastCheckedAt:source.last_checked_at,lastError:source.last_error,
+      rolloutEnabled:source.metadata?.production_enabled===true&&source.metadata?.benchmark_run_id===rolloutRunId
     }));
     return NextResponse.json({target:sources.length,count:sources.length,sources,results});
   }catch(error){
