@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 type Source = { id: string; name: string; website: string; domain: string; metadata?: Record<string, unknown> };
 function authorized(req: Request) {
-  const expected = process.env.SOURCE_BENCHMARK_TOKEN || "";
+  const expected = process.env.SOURCE_BENCHMARK_TOKEN_ROTATED || "";
   const supplied = req.headers.get("x-benchmark-token") || "";
   if (!expected || !supplied || expected.length !== supplied.length) return false;
   return timingSafeEqual(Buffer.from(expected), Buffer.from(supplied));
@@ -83,4 +83,21 @@ export async function POST(req: Request) {
   } catch (error) {
     return NextResponse.json({ error: "تعذر تنفيذ دفعة الاختبار", detail: String(error).slice(0, 400) }, { status: 503 });
   }
+}
+
+export async function GET(req: Request) {
+  const url = new URL(req.url);
+  const key = url.searchParams.get("key") || "";
+  const action = url.searchParams.get("action") || "";
+  const runId = url.searchParams.get("runId") || "";
+  const ids = (url.searchParams.get("ids") || "").split(",").filter(Boolean);
+  const body = action === "start" ? { action } :
+    action === "batch" ? { action, runId, ids } :
+    action === "finish" ? { action, runId, checked: Number(url.searchParams.get("checked")), accepted: Number(url.searchParams.get("accepted")) } : {};
+  const internalRequest = new Request(url.origin + url.pathname, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-benchmark-token": key },
+    body: JSON.stringify(body)
+  });
+  return POST(internalRequest);
 }
