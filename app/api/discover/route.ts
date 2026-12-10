@@ -32,19 +32,28 @@ const tag=(block:string,names:string[])=>{
  }
  return "";
 };
-function parseFeed(body:string):FeedItem[]{
+function normalizeArticleUrl(raw:string,feedUrl:string):string{
+ try{
+  const value=raw.trim();if(!value)return "";
+  const url=new URL(value,feedUrl);
+  if(url.protocol!=="http:"&&url.protocol!=="https:")return "";
+  if(url.protocol==="http:")url.protocol="https:";
+  return url.toString();
+ }catch{return "";}
+}
+function parseFeed(body:string,feedUrl:string):FeedItem[]{
  const json=(()=>{try{const j=JSON.parse(body);return j.version?.includes("jsonfeed")||Array.isArray(j.items)?j:null}catch{return null}})();
  if(json)return (json.items||[]).slice(0,30).map((x:any)=>({
-  title:String(x.title||"").trim(),url:String(x.url||x.external_url||""),
+  title:String(x.title||"").trim(),url:normalizeArticleUrl(String(x.url||x.external_url||""),feedUrl),
   publishedAt:x.date_published||x.date_modified||null
- })).filter((x:FeedItem)=>x.title&&x.url.startsWith("https://"));
+ })).filter((x:FeedItem)=>x.title&&x.url);
  const blocks=[...body.matchAll(/<(item|entry)\b[^>]*>([\s\S]*?)<[\/](?:item|entry)\s*>/gi)].map(m=>m[2]);
  return blocks.slice(0,30).map(block=>{
   let url=tag(block,["link","guid"]);
   const atom=block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?\s*>/i);
   if(atom)url=atom[1];
-  return {title:tag(block,["title"]),url:url.trim(),publishedAt:tag(block,["pubDate","published","updated","dc:date"])||null};
- }).filter(x=>x.title&&x.url.startsWith("https://"));
+  return {title:tag(block,["title"]),url:normalizeArticleUrl(url,feedUrl),publishedAt:tag(block,["pubDate","published","updated","dc:date"])||null};
+ }).filter(x=>x.title&&x.url);
 }
 
 async function readAsharqAlAwsatRss(source:Source){
@@ -62,7 +71,7 @@ async function readAsharqAlAwsatRss(source:Source){
  const isXml=/<(?:rss|feed|rdf:RDF)(?:\s|>)/i.test(body);
  const json=(()=>{try{const j=JSON.parse(body);return j.version?.includes("jsonfeed")||Array.isArray(j.items)}catch{return false}})();
  if(!isXml&&!json)throw new Error("الاستجابة ليست RSS/Atom/JSON Feed");
- return {url:feedUrl,httpStatus:response.status,contentType:response.headers.get("content-type")||"",format:json?"json":"xml",items:parseFeed(body)};
+ return {url:feedUrl,httpStatus:response.status,contentType:response.headers.get("content-type")||"",format:json?"json":"xml",items:parseFeed(body,feedUrl)};
 }
 
 // Each publisher gets one explicit command. Add the next publisher here when its command is defined.
