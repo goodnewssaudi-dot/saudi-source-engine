@@ -305,36 +305,87 @@ export async function benchmarkSource(source: Source) {
 
 export async function extractConfiguredSource(source: Source) {
   const method = String(source.metadata?.extract_method || source.metadata?.extractor_method || "");
-  let extracted: MethodResult;
-  if (method === "RSS / Atom") extracted = await testRss(source);
-  else if (method === "JSON / API") extracted = await testJsonApi(source);
-  else if (method === "Sitemap XML") extracted = await testSitemap(source);
-  else if (method === "HTML parsing") extracted = await testHtml(source);
-  else if (method === "Category / Archive") extracted = await testCategory(source);
-  else throw new Error("لم تُحدد طريقة استخراج معتمدة لهذا المصدر.");
-  if (!extracted.ok || !extracted.config || extracted.samples.length < 2) {
-    throw new Error(extracted.error || "تعذر استخراج عينات صالحة بالطريقة المحددة.");
+  const configuredEndpoint = String(source.metadata?.extract_endpoint || source.metadata?.feed_url || "")
+    .replace(/&amp;/g, "&").replace(/&#38;/g, "&").trim();
+  const endpoint = safeUrl(configuredEndpoint, source.website);
+  if (!endpoint) throw new Error("رابط الاستخراج المعتمد غير صالح.");
+
+  // The benchmark already selected and verified this exact endpoint.
+  // Live scans therefore fetch the configured endpoint directly instead of
+  // rediscovering five extraction methods and re-verifying the same pages twice.
+  const response = await get(endpoint, source.website);
+  if (!response.ok) throw new Error(response.error || "تعذر الوصول إلى نقطة الاستخراج المعتمدة.");
+
+  let items: Article[] = [];
+  let format = "xml";
+
+  if (method === "RSS / Atom") {
+    items = parseFeed(response.text, response.url).filter(item => isArticlePath(item.url));
+    format = response.contentType.toLowerCase().includes("json") ? "json" : "xml";
+  } else if (method === "JSON / API") {
+    format = "json";
+    try {
+      const data = JSON.parse(response.text);
+      const rows = Array.isArray(data) ? data : Array.isArray(data.items) ? data.items : Array.isArray(data.data) ? data.data : [];
+      items = uniqueArticles(rows.map((row: any) => ({
+        title: decode(typeof row.title === "string" ? row.title : row.title?.rendered || row.attributes?.title || ""),
+        url: safeUrl(row.link || row.url || row.attributes?.path?.alias || row.attributes?.url || "", source.website) || "",
+        publishedAt: row.date || row.date_gmt || row.date_published || row.date_modified || row.attributes?.created || null
+      }))).filter(item => isArticlePath(item.url));
+    } catch {
+      throw new Error("استجابة JSON غير قابلة للتحليل.");
+    }
+  } else if (method === "Sitemap XML") {
+    const sitemapResponses: FetchResult[] = [response];
+    const firstLocations = [...response.text.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/gi)]
+      .map(match => safeUrl(decode(match[1]), source.website))
+      .filter((value): value is string => Boolean(value));
+    if (/<sitemapindex\b/i.test(response.text)) {
+      const children = await Promise.all(firstLocations.slice(0, 2).map(url => get(url, source.website)));
+      sitemapResponses.push(...children.filter(child => child.ok));
+    }
+    const sitemapEntries: Article[] = [];
+    for (const sitemap of sitemapResponses) {
+      for (const match of sitemap.text.matchAll(/<url\b[^>]*>([\s\S]*?)<\/url>/gi)) {
+        const block = match[1];
+        const rawUrl = (block.match(/<loc>\s*([\s\S]*?)\s*<\/loc>/i) || [,""])[1];
+        const url = safeUrl(decode(rawUrl), source.website);
+        if (!url || !isArticlePath(url)) continue;
+        const rawTitle = (block.match(/<(?:news:title|title)>\s*([\s\S]*?)\s*<\/(?:news:title|title)>/i) || [,""])[1];
+        const rawDate = (block.match(/<(?:news:publication_date|lastmod)>\s*([\s\S]*?)\s*<\/(?:news:publication_date|lastmod)>/i) || [,""])[1];
+        const title = decode(rawTitle);
+        if (title) sitemapEntries.push({ title, url, publishedAt: rawDate ? decode(rawDate) : null });
+        else sitemapEntries.push({ title: "", url, publishedAt: rawDate ? decode(rawDate) : null });
+      }
+    }
+    items = uniqueArticles(sitemapEntries.filter(item => item.title.length >= 6));
+    if (items.length < 2) {
+      const urls = [...new Set(sitemapEntries.map(item => item.url))].slice(0, 4);
+      const pages = await Promise.all(urls.map(url => get(url, source.website)));
+      items = uniqueArticles(pages.map(page => articleFromPage(page)).filter((item): item is Article => Boolean(item)));
+    }
+    format = "xml";
+  } else if (method === "HTML parsing" || method === "Category / Archive") {
+    const links = linksFromHtml(response.text, response.url)
+      .filter(item => isArticlePath(item.url));
+    items = uniqueArticles(links);
+    format = "html";
+  } else {
+    throw new Error("طريقة الاستخراج المعتمدة غير معروفة.");
   }
-  const verification = await verifySamples(source, extracted.samples);
-  const verifiedSamples = verification.verifiedSamples || [];
-  if (!verification.passed || verifiedSamples.length < 2) {
-    throw new Error("فشل التحقق المزدوج من صفحات المقالات: " + verification.valid + "/" + verification.checked);
-  }
-  const format = extracted.config.format;
+
+  const clean = uniqueArticles(items).slice(0, 8);
+  if (clean.length < 2) throw new Error("نقطة الاستخراج استجابت، لكنها لم تُرجع مقالات كافية.");
+
   return {
-    url: extracted.config.endpoint,
-    httpStatus: 200,
-    contentType: format === "json" ? "application/json" : format === "html" ? "text/html" : "application/xml",
+    url: response.url,
+    httpStatus: response.status,
+    contentType: response.contentType || (format === "html" ? "text/html" : format === "json" ? "application/json" : "application/xml"),
     format,
     method,
-    responseChars: 0,
+    responseChars: response.text.length,
     responseTruncated: false,
-    verification: {
-      checked: verification.checked,
-      valid: verification.valid,
-      qualityPercent: verification.checked ? Math.round(verification.valid / verification.checked * 100) : 0
-    },
-    items: verifiedSamples.map(item => ({
+    items: clean.map(item => ({
       title: item.title,
       description: "",
       url: item.url,
