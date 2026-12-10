@@ -4,7 +4,7 @@ import DigitalGlobe from "./DigitalGlobe";
 import CityClock from "./CityClock";
 import {classifySaudiRelevance} from "@/lib/saudi-relevance";
 type Source={id:string;name:string;website:string;domain:string;status:string;connector:string;verifiedAt:string|null;lastCheckedAt:string|null;lastError:string|null};
-type Result={id:string;name:string;website:string;status:string;connector:string|null;feed:{url:string;format:string;classificationMode?:"ai"|"rules_fallback";classificationNote?:string|null;items:{title:string;description?:string;url:string;publishedAt:string|null;relevance?:{status:"include"|"review"|"exclude";score:number;reasons:string[]}}[]}|null;checkedAt:string;note:string};
+type Result={id:string;name:string;website:string;status:string;connector:string|null;feed:{url:string;format:string;classificationMode?:"rules";classificationNote?:string|null;items:{title:string;description?:string;url:string;publishedAt:string|null;relevance?:{status:"include"|"review"|"exclude";score:number;reasons:string[]}}[]}|null;checkedAt:string;note:string};
 export default function Home(){
  const [ready,setReady]=useState({window:false,fonts:false,sources:false,globe:false,clocks:[] as string[]});
  const loading=!(ready.window&&ready.fonts&&ready.sources&&ready.globe&&ready.clocks.length===2);
