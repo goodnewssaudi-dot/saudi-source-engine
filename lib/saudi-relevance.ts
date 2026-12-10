@@ -52,9 +52,9 @@ const BODY_SIGNALS: Match[] = [
 
 function normalize(value: string) {
   return value.toLocaleLowerCase("ar").normalize("NFKC")
-    .replace(/[\\u064B-\\u065F\\u0670\\u0640]/g,"").replace(/[أإآ]/g,"ا")
-    .replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[^\\p{L}\\p{N}]+/gu," ")
-    .trim().replace(/\\s+/g," ");
+    .replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآ]/g,"ا")
+    .replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[^\p{L}\p{N}]+/gu," ")
+    .trim().replace(/\s+/g," ");
 }
 
 function hasPhrase(text: string, phrase: string) {
