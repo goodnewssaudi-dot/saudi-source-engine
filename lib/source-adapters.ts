@@ -203,10 +203,10 @@ function linksFromHtml(html: string, baseUrl: string, source: Source): FeedItem[
   return unique(items);
 }
 async function fetchArticlePages(urls: string[], source: Source, fallback: FeedItem[] = []): Promise<FeedItem[]> {
-  const uniqueUrls = [...new Set(urls.filter(url => isArticleUrl(url, source)))].slice(0, 50);
+  const uniqueUrls = [...new Set(urls.filter(url => isArticleUrl(url, source))) ].slice(0, 30);
   const items: FeedItem[] = [];
-  for (let i = 0; i < uniqueUrls.length; i += 8) {
-    const chunk = uniqueUrls.slice(i, i + 8);
+  for (let i = 0; i < uniqueUrls.length; i += 10) {
+    const chunk = uniqueUrls.slice(i, i + 10);
     const pages = await Promise.all(chunk.map(async url => {
       try { return await fetchPublisher(url, source); } catch { return null; }
     }));
