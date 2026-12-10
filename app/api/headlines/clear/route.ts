@@ -5,12 +5,25 @@ export const dynamic="force-dynamic";
 
 export async function POST(){
   try{
-    const response=await cloudRequest("source_scan_state?source_id=not.is.null&select=source_id",{
-      method:"DELETE",
-      headers:{Prefer:"return=representation"}
+    const [stateResponse,historyResponse]=await Promise.all([
+      cloudRequest("source_scan_state?source_id=not.is.null&select=source_id",{
+        method:"DELETE",
+        headers:{Prefer:"return=representation"}
+      }),
+      cloudRequest("source_scan_results?source_id=not.is.null&select=source_id",{
+        method:"DELETE",
+        headers:{Prefer:"return=representation"}
+      })
+    ]);
+    const [stateRows,historyRows]=await Promise.all([
+      cloudJson<{source_id:string}[]>(stateResponse),
+      cloudJson<{source_id:string}[]>(historyResponse)
+    ]);
+    return NextResponse.json({
+      ok:true,
+      deletedState:stateRows?.length||0,
+      deletedHistory:historyRows?.length||0
     });
-    const deleted=await cloudJson<{source_id:string}[]>(response);
-    return NextResponse.json({ok:true,deleted:deleted?.length||0});
   }catch(error){
     return NextResponse.json({error:"تعذر حذف الأخبار من التخزين السحابي",detail:String(error)},{status:503});
   }
