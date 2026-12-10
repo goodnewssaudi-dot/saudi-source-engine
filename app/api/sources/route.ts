@@ -25,9 +25,9 @@ export async function GET(){
       }];
     }));
     const rolloutRunId="058185ef-6bb7-4feb-abf2-7f4b862529e1";
-    const sources=sourceRows.map(source=>({...source,
+    const sources=sourceRows.map(({metadata,...source})=>({...source,
       verifiedAt:source.verified_at,lastCheckedAt:source.last_checked_at,lastError:source.last_error,
-      rolloutEnabled:source.metadata?.production_enabled===true&&source.metadata?.benchmark_run_id===rolloutRunId
+      rolloutEnabled:metadata?.production_enabled===true&&metadata?.benchmark_run_id===rolloutRunId
     }));
     return NextResponse.json({target:sources.length,count:sources.length,sources,results});
   }catch(error){
