@@ -2,8 +2,9 @@
 import {useCallback,useEffect,useMemo,useState} from "react";
 import DigitalGlobe from "./DigitalGlobe";
 import CityClock from "./CityClock";
+import {isSaudiRelated} from "@/lib/saudi-relevance";
 type Source={id:string;name:string;website:string;domain:string;status:string;connector:string;verifiedAt:string|null;lastCheckedAt:string|null;lastError:string|null};
-type Result={id:string;name:string;website:string;status:string;connector:string|null;feed:{url:string;format:string;items:{title:string;url:string;publishedAt:string|null}[]}|null;checkedAt:string;note:string};
+type Result={id:string;name:string;website:string;status:string;connector:string|null;feed:{url:string;format:string;items:{title:string;description?:string;url:string;publishedAt:string|null}[]}|null;checkedAt:string;note:string};
 export default function Home(){
  const [ready,setReady]=useState({window:false,fonts:false,sources:false,globe:false,clocks:[] as string[]});
  const loading=!(ready.window&&ready.fonts&&ready.sources&&ready.globe&&ready.clocks.length===2);
@@ -53,7 +54,7 @@ export default function Home(){
    setRefreshing(false);
   }
  };
- const headlines=useMemo(()=>Object.values(results).flatMap(source=>(source.feed?.items||[]).map(item=>({...item,sourceName:source.name}))).sort((a,b)=>{const da=a.publishedAt?Date.parse(a.publishedAt):0;const db=b.publishedAt?Date.parse(b.publishedAt):0;return db-da}),[results]);
+ const headlines=useMemo(()=>Object.values(results).flatMap(source=>(source.feed?.items||[]).filter(item=>isSaudiRelated(item.title,item.description||"")).map(item=>({...item,sourceName:source.name}))).sort((a,b)=>{const da=a.publishedAt?Date.parse(a.publishedAt):0;const db=b.publishedAt?Date.parse(b.publishedAt):0;return db-da}),[results]);
  async function scan(){
   if(busy)return;
   setBusy(true);setProgress(0);setMessage("جارٍ تنفيذ أمر قراءة RSS للشرق الأوسط");
