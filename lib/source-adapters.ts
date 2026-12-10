@@ -111,7 +111,9 @@ function isArticleUrl(raw: string, source: Source): boolean {
     const path = url.pathname.toLowerCase();
     if (path === "/" || /\.(jpg|jpeg|png|gif|webp|pdf|xml|css|js|svg)$/i.test(path)) return false;
     if (/\/(category|categories|tag|tags|author|authors|topic|topics|collection|collections|hot-topics|section|sections|archive|archives|subscribe|subscription|search|about|contact|privacy|terms)(\/|$)/i.test(path)) return false;
-    if (/\/(news\/search|list|lists|feed|feeds|latest|home)(\/|$)/i.test(path)) return false;
+    if (/\/(news\/search|list|lists|feed|feeds|latest|home|thema|audio|podcast|podcasts|video|videos|event|events|newsletter|newsletters|catalog|promotion|prime|opinion|financial|guide|directory)(\/|$)/i.test(path)) return false;
+    if (/\/(et-awards|maison-et-jardin|f-art-de-vivre|economie\/(?:entreprises|international|economie-social|patrimoine))(\/|$)/i.test(path)) return false;
+    if (/\/international\/[^/]+\/?$/i.test(path) || /\/opinion\/[^/]+\/?$/i.test(path)) return false;
     return path.split("/").filter(Boolean).length >= 2 || path.split("/").filter(Boolean).at(-1)!.length >= 14;
   } catch { return false; }
 }
@@ -177,8 +179,8 @@ function titleSimilarity(a: string, b: string): number {
 }
 function isGenericTitle(title: string): boolean {
   const value = title.replace(/\s+/g, " ").trim();
-  return /^(?:TASS:|Special projects|Press Releases|Privacy Policy|Anti-Corruption|Best Stocks to Buy Now|Personal Finance|SZ Gute Werke|أخبار اليوم|تحقيقات ميدانية|NIKKEI (?:Prime|FT the World|Tech Foresight)|Space Minds Podcast|Commercial Space Transformers Video Series|Leading Women in Space|Stellar Dispatch|Editorial Calendar|Actualit[eé]s High Tech|Le Figaro Magazine|Sachsen-Anhalt - aktuelle Themen|Travel.?tourism stories|Japan Wire|Request a paid subscription)/i.test(value) ||
-    /\b(?:podcast|video series|editorial calendar|privacy policy|terms & conditions|advertising contact|subscribe now)\b/i.test(value) ||
+  return /^(?:TASS:|Special projects|Press Releases|Privacy Policy|Anti-Corruption|Best Stocks to Buy Now|Personal Finance|SZ Gute Werke|أخبار اليوم|الاشتراك في النشرة الإخبارية|الدليل السويسري|الجغرافيا السياسية|تحقيقات ميدانية|NIKKEI (?:Prime|FT the World|Tech Foresight)|Space Minds Podcast|Commercial Space Transformers Video Series|Leading Women in Space|Stellar Dispatch|Editorial Calendar|Actualit[eé]s High Tech|Découvrez les conseils|F, l'art de vivre|Le Figaro Magazine|Lire .* en ligne|Sachsen-Anhalt - aktuelle Themen|.*aktuelle Themen & Nachrichten.*|1\. Bundesliga|2\. Bundesliga|Champions League|Europa League|Premier League|TSV .* aktuelle Themen|Travel.?tourism stories|Japan Wire|Request a paid subscription|Entreprises: actualités et vidéos|International: actualités et vidéos|Economie et social : actualité|Gestion de patrimoine: actualités|.*ニュース・最新情報.*|.*最新論考.*|.*グローバルオピニオン.*|Economic Challenges:)/i.test(value) ||
+    /\b(?:podcast|video series|editorial calendar|privacy policy|terms & conditions|advertising contact|subscribe now|newsletter|product of the year awards)\b/i.test(value) ||
     /^(?:Home|Homepage|Archives?|Topics?|Latest News|News|About Us|Contact Us)$/i.test(value);
 }
 function itemFromPage(page: Page): FeedItem | null {
