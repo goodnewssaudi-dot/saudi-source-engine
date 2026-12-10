@@ -53,7 +53,7 @@ export default function Home(){
    setRefreshing(false);
   }
  };
- const headlines=useMemo(()=>Object.values(results).flatMap(source=>(source.feed?.items||[]).map(item=>({...item,sourceName:source.name}))).sort((a,b)=>{const da=a.publishedAt?Date.parse(a.publishedAt):0;const db=b.publishedAt?Date.parse(b.publishedAt):0;return db-da}).slice(0,80),[results]);
+ const headlines=useMemo(()=>Object.values(results).flatMap(source=>(source.feed?.items||[]).map(item=>({...item,sourceName:source.name}))).sort((a,b)=>{const da=a.publishedAt?Date.parse(a.publishedAt):0;const db=b.publishedAt?Date.parse(b.publishedAt):0;return db-da}),[results]);
  async function scan(){
   if(busy)return;
   setBusy(true);setProgress(0);setMessage("جارٍ تنفيذ أمر قراءة RSS للشرق الأوسط");
