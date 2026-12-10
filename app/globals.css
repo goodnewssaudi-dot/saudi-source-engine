@@ -77,7 +77,7 @@ body::-webkit-scrollbar,
 .scanPercent strong{font-size:25px;line-height:1;font-weight:500;letter-spacing:-1px}
 .scanPercent span{font-size:10px;color:#b49a66}
 .scanTrack{height:4px;margin:13px 0 9px;overflow:hidden;border-radius:8px;background:rgba(157,171,190,.15)}
-.scanTrack>span{display:block;width:100%;height:100%;transform-origin:left center;border-radius:inherit;background:linear-gradient(90deg,#8c7042,#d5b875 75%,#f0dfb4);transition:transform .45s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.scanTrack>span{display:block;width:100%;height:100%;transform-origin:left center;border-radius:inherit;background:linear-gradient(90deg,#8c7042,#d5b875 75%,#f0dfb4);transition:transform .9s linear;will-change:transform}
 .scanConsoleMeta{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#8491a3;font-size:9px;line-height:1.6}
 .scanConsoleMeta span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .scanConsoleMeta span:last-child{flex:0 0 auto;color:#b19a6d;font-variant-numeric:tabular-nums}
@@ -95,3 +95,7 @@ body::-webkit-scrollbar,
 @keyframes scanPulse{50%{opacity:.45;box-shadow:0 0 0 5px rgba(199,169,108,.035)}}
 @media(max-width:620px){.scanConsole{padding:13px 12px 11px;border-radius:14px}.scanQueueList{grid-template-columns:1fr}.scanQueueItem{min-height:23px}.scanPercent strong{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.scanConsole.is-running .scanPulse,.scanQueueItem.active .queueStatus{animation:none}.scanTrack>span{transition:none}}
+
+/* Keep offscreen headlines out of the active rendering work. */
+.newsItem{content-visibility:auto;contain-intrinsic-size:auto 92px}
+.clockHand{will-change:transform;backface-visibility:hidden}
