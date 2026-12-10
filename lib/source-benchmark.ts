@@ -220,15 +220,19 @@ async function testCategory(source: Source): Promise<MethodResult> {
 }
 async function verifySamples(source: Source, samples: Article[]): Promise<{ passed: boolean; checked: number; valid: number; errors: string[] }> {
   const unique = uniqueArticles(samples).slice(0, 2);
-  const pages = await Promise.all(unique.map(x => get(x.url, source.website)));
   const errors: string[] = [];
+  if (unique.length < 2) return { passed: false, checked: unique.length * 2, valid: 0, errors: ["يلزم عينتان إخباريتان مستقلتان على الأقل"] };
   let valid = 0;
-  pages.forEach((page, i) => {
-    if (!page.ok) errors.push("تعذر فتح عينة: " + (page.error || page.status));
-    else if (titleFromHtml(page.text).length < 5 && unique[i].title.length < 8) errors.push("عنوان العينة غير موثوق");
-    else valid++;
-  });
-  return { passed: unique.length >= 2 && valid === unique.length, checked: unique.length, valid, errors };
+  for (let pass = 1; pass <= 2; pass++) {
+    const pages = await Promise.all(unique.map(x => get(x.url, source.website)));
+    pages.forEach((page, i) => {
+      if (!page.ok) errors.push("المحاولة " + pass + " للعينة " + (i + 1) + ": " + (page.error || page.status));
+      else if (titleFromHtml(page.text).length < 5) errors.push("تعذر التحقق من عنوان صفحة العينة " + (i + 1));
+      else valid++;
+    });
+  }
+  const checked = unique.length * 2;
+  return { passed: valid === checked, checked, valid, errors };
 }
 export async function benchmarkSource(source: Source) {
   const methods = await Promise.all([
