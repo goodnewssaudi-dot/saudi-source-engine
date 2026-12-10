@@ -8,12 +8,12 @@ type ClockParts = { hour: number; minute: number; second: number; millisecond: n
 function Flag({ country }: { country: "sa" | "us" }) {
   if (country === "sa") {
     return (
-      <svg className="clockFlag clockFlagSaudi" viewBox="0 0 36 24" role="img" aria-label="علم المملكة العربية السعودية">
-        <rect x=".5" y=".5" width="35" height="23" fill="#006C35"/>
-        <text x="18" y="9.4" textAnchor="middle" fill="#fff" fontSize="3.55" fontWeight="700" direction="rtl" unicodeBidi="plaintext">لا إله إلا الله محمد رسول الله</text>
-        <path d="M7 16.1h22.2c1.1 0 1.8.45 1.8.9s-.7.9-1.8.9H7" fill="none" stroke="#fff" strokeWidth="1.15" strokeLinecap="square"/>
-        <path d="M5.8 15.5v2.9m0-1.45H7" fill="none" stroke="#fff" strokeWidth=".9" strokeLinecap="square"/>
-      </svg>
+      <img
+        className="clockFlag clockFlagSaudi"
+        src="https://cms.saudiflag.sa/uploads/flag_cb4beab1dd.jpg"
+        alt="علم المملكة العربية السعودية"
+        draggable={false}
+      />
     );
   }
   return (
